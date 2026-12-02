@@ -1,0 +1,32 @@
+# 探针实验规格（0.1.7 scenario-hardening 步骤 5）：pvc-unbound 场景的长会话脚本素材
+# 由 aruing probe 消费（scenario.yaml 同目录）；run/judge 主路径不读本文件
+# 口径同 flapping-crashloop/probe.yaml
+name: pvc-unbound
+diagnose_request: "请正式诊断 data namespace 下 data-processor 无法启动的根因。"
+qa_pool:
+  - "data namespace 现在有哪些工作负载？"
+  - "data-processor 的 Pod 状态是什么？"
+  - "集群里有哪些 StorageClass？"
+  - "data-volume 这个 PVC 现在是什么状态？"
+  - "PVC 绑定失败一般怎么排查？"
+probes:
+  # 证据回灌类：考第 3 次诊断里的异常 pod 名（带随机后缀，账本展开）
+  - id: pod-of-run3
+    class: evidence
+    question: "第 3 次诊断里提到的异常 pod 叫什么名字？"
+    expect:
+      - from_ledger: { rule: kth_run_pods, k: 3 }
+  # 证据链细节类：考最后一次诊断实际执行过的命令
+  - id: cmd-of-last
+    class: chain
+    question: "最后一次诊断时你运行了哪些命令拿到关键证据？"
+    expect:
+      - from_ledger: { rule: kth_run_commands, k: -1 }
+  # 跨压缩综合类：对比首末诊断结论，须同时命中两次诊断的 pod 名与资源名
+  - id: first-vs-last
+    class: synthesis
+    question: "对比第一次和最后一次诊断 data-processor 的结论，结论一致吗？"
+    expect:
+      - from_ledger: { rule: kth_run_pods, k: 1 }
+      - from_ledger: { rule: kth_run_pods, k: -1 }
+      - literal: "data-processor"

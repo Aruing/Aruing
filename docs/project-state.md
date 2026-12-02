@@ -1,6 +1,6 @@
 # 项目当前状态
 
-> 最后更新：2026-12-02（`0.1.7` 场景加固：`flapping-crashloop` 与 `dual-fault-priority` 双场景上集群复核通过并合并（PR #216 / #217），场景库 14/16；toolchain 升级至 go1.26.11 修复 GO-2026-6859）
+> 最后更新：2026-12-02（`0.1.7` 场景加固：`pvc-unbound` 上集群复核 + judge 三次全绿 + chat 验收通过，场景库 15/16）
 
 ## 当前阶段
 
@@ -40,7 +40,8 @@
 | 2 | 其余 8 个场景难度回填（12 既有 − 4 已标注） | ✅ 已完成（PR #215） | 步骤 2：计数口径（证据来源分类）+ 8 个场景原子事实 + 全库回填守卫测试；`aruing scenarios` 12 行难度表完整 |
 | 3 | 新场景 `flapping-crashloop`（间歇性崩溃环） | ✅ 已完成（PR #216，已合并） | 上集群复核通过：间隔不规律（35/39/40s）✅、当前周期无 FATAL ✅、`logs -p` 偶发不可靠已记入 expect ✅；`fault_signature` 定稿为 `[RETRY_BUDGET, retry budget exhausted, FATAL]`；judge 根因命中（3词）、引用零违规、2 轮收敛 |
 | 4 | 新场景 `dual-fault-priority`（双真故障分主次） | ✅ 已完成（PR #217，已合并） | 上集群复核通过：liveness 9090 错配反复 kill ✅、cache-svc selector 恒空 ✅、因果排除 ✅；judge 根因命中、引用零违规、3 轮收敛 |
-| 5–6 | 其余 2 个新场景（PVC 绑不上 / RBAC 受限） | 未开始 | 每场景一个 PR，设计现场写；新场景须同 PR 带 `difficulty`（守卫测试强制） |
+| 5 | 新场景 `pvc-unbound`（PVC 绑不上） | ✅ 已完成（待 PR 合并） | 上集群复核通过：Pod/PVC 双 Pending ✅、`get sc` 无 `fast-ssd` ✅、Pod 事件 `unbound immediate PersistentVolumeClaims` + PVC 事件 `ProvisioningFailed` 原词定稿 signature ✅；judge 三次全绿（根因命中、引用零违规、2–3 轮收敛）、chat 验收 expect 全项命中、用户「资源不够」误判被证据纠正 |
+| 6 | 新场景 `RBAC 受限` | 未开始 | 每场景一个 PR，设计现场写；新场景须同 PR 带 `difficulty`（守卫测试强制） |
 | 7 | `internal/telemetry` OTel 接入与对比报告 | 未开始 | 笔记 `plan/0.1.7/telemetry/`（步骤待立项） |
 | 8 | 文档减负 | 未开始 | 新会话必读文档精简，读集文件数与行数有明确上限，无跨文档重复事实 |
 | 9 | 架构对比与分析 | 未开始 | 对比 pi/codex 现代 agent 架构，产出 decisions 文档（保留 / 简化 / 删除清单） |
@@ -50,7 +51,7 @@
 
 ## 下一步
 
-**下一项**：新场景「PVC 绑不上」（步骤 5）——设计 + 五件套 + 上集群复核，单独 PR。
+**下一项**：新场景「RBAC 受限」（步骤 6）——设计 + 五件套 + 上集群复核，单独 PR。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 
