@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-volume
+  namespace: data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  # 主故障：引用不存在的 StorageClass fast-ssd → 无动态制备器响应 → PVC 永久 Pending
+  # kind 默认只有 standard（local-path-provisioner），fast-ssd 无制备器亦无手动 PV
+  storageClassName: fast-ssd
