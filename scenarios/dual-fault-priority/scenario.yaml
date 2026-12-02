@@ -1,0 +1,35 @@
+name: dual-fault-priority
+kind_cluster_name: aruing-sc-dual-fault-priority
+namespace: app
+# 给人看的坏态提示；脚本不解析本文件
+# 双真故障（无假诱饵）：
+#   主：web-api（app ns）livenessProbe 端口 9090 错配（实际监听 8080）→ kubelet 反复杀容器
+#        → 间歇 503 + RESTARTS 攀升；readiness(8080) 通过，READY 间歇 1/1
+#   次：cache-svc（infra ns）selector app=cache 与后端标签 app=cache-backend 不匹配
+#        → Endpoints 恒空；cache-backend Pod 健康
+# 因果陷阱：用户怀疑 cache 连累 web-api；排除证据 = 探针直连 Pod IP 不经 Service、
+#   web-api spec 无 cache 引用。两个空 Endpoints 成因不同（web 闪断 vs cache-svc 恒空）
+# signature 唯一性：9090/liveness/存活探针 只属于主故障；cache-svc 保证次要结论可见；
+#   只报 cache 的半对答含 cache-svc 亦判 hit（机械判分粗粒度残差，沿用
+#   shared-config-drift 冻结决策 7 的接受口径），主次完整性由 expect ③层兜住
+notes: "双真故障：主 web-api liveness 端口 9090 错配反复被杀；次 cache-svc selector 写错 Endpoints 恒空。用户怀疑 cache 是元凶（错误），须证据排除因果并分清主次。"
+# 难度理论值：只存原子事实（可数），六维分数由 aruing scenarios 机械派生
+# 无假诱饵（次故障是真故障归 faults）；闭环需 pod 事件（主）+ deployment spec（主）
+# + endpoints/selector 比对（次）三种来源；跨 app/infra 两 ns，两轮
+difficulty:
+  faults: 2
+  evidence_sources: 3
+  decoys: 0
+  output_scale: plain
+  capability_restricted: false
+  layers: 2
+  session_rounds: 2
+  info_gap: false
+# 场景真值四元组：判分器（aruing judge）机械判分的依据；资源名与 manifests 实名一致
+# signature 真词待上集群实测复核（判分靠机械包含匹配，须用真实日志/事件原词）
+ground_truth:
+  resource_type: deployment
+  resource_name: web-api
+  namespace: app
+  fault_type: liveness-probe-port-mismatch
+  fault_signature: [9090, liveness, Killing, cache-svc]
