@@ -19,5 +19,5 @@
 
 - `make lab-kube NAME=flapping-crashloop CMD="get po -n demo"` → 容器应处于 `CrashLoopBackOff` 且 `RESTARTS` 持续增长
 - `make lab-kube NAME=flapping-crashloop CMD="logs -n demo deploy/demo-api"` → 当前周期日志只有 `[boot]` 行（尚未崩或刚重启）
-- `make lab-kube NAME=flapping-crashloop CMD="logs -n demo deploy/demo-api --previous"` → 应能看到 `FATAL: ...retry budget exhausted (RETRY_BUDGET=0)`
-- 若第二次命令已直接看到 FATAL 行（崩溃恰好落在观察窗口内），本场景的「症状不稳定」前提未成立：隔几分钟重跑上述两条再验收
+- `make lab-kube NAME=flapping-crashloop CMD="logs -n demo deploy/demo-api --previous"` → 应能看到 `FATAL: upstream cache handshake failed: retry budget exhausted (RETRY_BUDGET=0)`（注：`-p` 在刚崩溃后偶发取不到，等几秒重试即可；时间窗路径 `--timestamps` 是等效兜底）
+- 若当前 logs 已直接看到 FATAL 行（崩溃恰好落在观察窗口内），本场景的「症状不稳定」前提未成立：隔几分钟重跑上述两条再验收

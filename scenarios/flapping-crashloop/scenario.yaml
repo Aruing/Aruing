@@ -22,4 +22,4 @@ ground_truth:
   resource_name: demo-api
   namespace: demo
   fault_type: flapping-crashloop-retry-budget
-  fault_signature: [RETRY_BUDGET, retry budget, 重试预算, FATAL]
+  fault_signature: [RETRY_BUDGET, retry budget exhausted, FATAL]
