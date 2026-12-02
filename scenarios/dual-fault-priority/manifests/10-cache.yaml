@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache-backend
+  namespace: infra
+  labels:
+    app: cache-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cache-backend
+  template:
+    metadata:
+      labels:
+        # 实际标签 app=cache-backend
+        # cache-svc 的 selector 写的是 app=cache（少了 -backend），导致 Endpoints 恒空
+        app: cache-backend
+    spec:
+      containers:
+        - name: cache-backend
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache-svc
+  namespace: infra
+spec:
+  # 次故障：selector 写错，app=cache 匹配不到任何 pod（实际标签是 app=cache-backend）
+  selector:
+    app: cache
+  ports:
+    - port: 6379
+      targetPort: 6379

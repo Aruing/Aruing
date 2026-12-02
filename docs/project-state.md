@@ -38,8 +38,9 @@
 | - | --- | --- | --- |
 | 1 | `internal/eval` 场景规格与难度派生 + `aruing scenarios` 子命令 | ✅ 已完成（PR #213） | 步骤 1：`scenario.yaml` 的 `difficulty` 段原子事实 + `DeriveDifficulty` 六维机械派生（严格 / 宽松两条读取口径）+ 纯读子命令；4 个老高难场景落地标注 |
 | 2 | 其余 8 个场景难度回填（12 既有 − 4 已标注） | ✅ 已完成（PR #215） | 步骤 2：计数口径（证据来源分类）+ 8 个场景原子事实 + 全库回填守卫测试；`aruing scenarios` 12 行难度表完整 |
-| 3 | 新场景 `flapping-crashloop`（间歇性崩溃环） | ✅ 已完成（PR #216，待合并） | 上集群复核通过：间隔不规律（35/39/40s）✅、当前周期无 FATAL ✅、`logs -p` 偶发不可靠已记入 expect ✅；`fault_signature` 定稿为 `[RETRY_BUDGET, retry budget exhausted, FATAL]`；judge 根因命中（3词）、引用零违规、2 轮收敛 |
-| 4–6 | 其余 3 个新场景（双真故障分主次 / PVC / RBAC） | 未开始 | 每场景一个 PR，设计现场写；新场景须同 PR 带 `difficulty`（守卫测试强制） |
+| 3 | 新场景 `flapping-crashloop`（间歇性崩溃环） | ✅ 已完成（PR #216，已合并） | 上集群复核通过：间隔不规律（35/39/40s）✅、当前周期无 FATAL ✅、`logs -p` 偶发不可靠已记入 expect ✅；`fault_signature` 定稿为 `[RETRY_BUDGET, retry budget exhausted, FATAL]`；judge 根因命中（3词）、引用零违规、2 轮收敛 |
+| 4 | 新场景 `dual-fault-priority`（双真故障分主次） | ✅ 已完成（待 PR） | 上集群复核通过：liveness 9090 错配反复 kill ✅、cache-svc selector 恒空 ✅、因果排除 ✅；judge 根因命中、引用零违规、3 轮收敛 |
+| 5–6 | 其余 2 个新场景（PVC 绑不上 / RBAC 受限） | 未开始 | 每场景一个 PR，设计现场写；新场景须同 PR 带 `difficulty`（守卫测试强制） |
 | 7 | `internal/telemetry` OTel 接入与对比报告 | 未开始 | 笔记 `plan/0.1.7/telemetry/`（步骤待立项） |
 | 8 | 文档减负 | 未开始 | 新会话必读文档精简，读集文件数与行数有明确上限，无跨文档重复事实 |
 | 9 | 架构对比与分析 | 未开始 | 对比 pi/codex 现代 agent 架构，产出 decisions 文档（保留 / 简化 / 删除清单） |
@@ -49,7 +50,7 @@
 
 ## 下一步
 
-**下一项**：新场景「双真故障分主次」（步骤 4）——设计 + 五件套 + 上集群复核，单独 PR。
+**下一项**：新场景「PVC 绑不上」（步骤 5）——设计 + 五件套 + 上集群复核，单独 PR。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 
