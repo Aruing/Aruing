@@ -43,7 +43,9 @@ SERVER=$(kubectl config view --raw -o jsonpath='{.clusters[0].cluster.server}')
 
 # 5. 生成限权 kubeconfig
 echo "→ Generating limited kubeconfig: $LIMITED_KUBECONFIG"
-cat > "$LIMITED_KUBECONFIG" <<EOF
+(
+  umask 077
+  cat > "$LIMITED_KUBECONFIG" <<EOF
 apiVersion: v1
 kind: Config
 clusters:
@@ -63,6 +65,7 @@ users:
   user:
     token: $TOKEN
 EOF
+)
 
 echo "✓ Limited kubeconfig created: $LIMITED_KUBECONFIG"
 echo ""
