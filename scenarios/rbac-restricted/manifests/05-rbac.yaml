@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: diagnose-sa
+  namespace: app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: diagnose-limited
+rules:
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [get, list]
+# 刻意无 configmaps / events
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: diagnose-binding
+  namespace: app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: diagnose-limited
+subjects:
+- kind: ServiceAccount
+  name: diagnose-sa
+  namespace: app
