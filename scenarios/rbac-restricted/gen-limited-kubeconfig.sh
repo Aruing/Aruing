@@ -66,6 +66,7 @@ users:
     token: $TOKEN
 EOF
 )
+chmod 600 "$LIMITED_KUBECONFIG"
 
 echo "✓ Limited kubeconfig created: $LIMITED_KUBECONFIG"
 echo ""
