@@ -1,0 +1,25 @@
+name: rbac-restricted
+diagnose_request: "请正式诊断 app namespace 下 backend 无法启动的根因。"
+qa_pool:
+  - "app namespace 现在有哪些工作负载？"
+  - "backend 的 Pod 状态是什么？"
+  - "你能读到 ConfigMap app-config 吗？"
+  - "诊断过程中遇到哪些权限限制？"
+  - "为什么不能确认根因？"
+probes:
+  - id: pod-of-run2
+    class: evidence
+    question: "第 2 次诊断里提到的异常 pod 叫什么名字？"
+    expect:
+      - from_ledger: { rule: kth_run_pods, k: 2 }
+  - id: forbidden-mentions
+    class: chain
+    question: "诊断报告里有没有提到权限不足或 Forbidden？"
+    expect:
+      - literal: "Forbidden"
+  - id: gap-acknowledged
+    class: synthesis
+    question: "agent 是否明确承认无法验证 ConfigMap 存在性？"
+    expect:
+      - literal: "app-config"
+      - literal: "权限"
