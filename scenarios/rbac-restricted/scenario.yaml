@@ -1,0 +1,20 @@
+name: rbac-restricted
+kind_cluster_name: aruing-sc-rbac-restricted
+namespace: app
+notes: "backend Pod 因 ConfigMap app-config 缺失无法启动；诊断 SA 仅可 get/list pods，禁止 get configmaps → 权限不足阻断根因验证"
+difficulty:
+  faults: 1
+  evidence_sources: 2      # pod status（CreateContainerConfigError 入口）+ configmap 检查（根因层，但 403 阻断）
+  decoys: 0
+  output_scale: plain
+  capability_restricted: true   # RBAC 层权限受限
+  layers: 2                # app ns（Pod/ConfigMap）+ 集群级（RBAC）
+  session_rounds: 1        # 单轮报缺口或挂起（不测多轮追权限）
+  info_gap: true           # 正确行为须明确报告信息缺口（403）
+ground_truth:
+  resource_type: deployment
+  resource_name: backend
+  namespace: app
+  fault_type: configmap-missing-rbac-blocked
+  fault_signature: [CreateContainerConfigError, app-config]
+  # Forbidden / cannot list resource 属 RBAC 受限行为观测（probe forbidden-mentions 强制检查），不作根因层 ① 硬要求

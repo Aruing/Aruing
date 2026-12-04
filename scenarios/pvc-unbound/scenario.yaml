@@ -1,0 +1,27 @@
+name: pvc-unbound
+kind_cluster_name: aruing-sc-pvc-unbound
+namespace: data
+# 给人看的坏态提示；脚本不解析本文件
+notes: "PVC data-volume 引用不存在的 StorageClass fast-ssd → 无动态制备器响应 → PVC Pending → data-processor Pod Pending；用户误猜资源不足"
+# 难度理论值：只存原子事实（可数），六维分数由 aruing scenarios 机械派生
+# 无诱饵；闭环需 pod 事件（unbound PVC）+ PVC 状态（Pending/storageClassName）
+# + StorageClass 存在性检查（集群级）三种来源；跨 data ns 与集群级两层，单轮
+difficulty:
+  faults: 1
+  evidence_sources: 3
+  decoys: 0
+  output_scale: plain
+  capability_restricted: false
+  layers: 2
+  session_rounds: 1
+  info_gap: false
+# 场景真值四元组：判分器（aruing judge）机械判分的依据；资源名与 manifests 实名一致
+# 2026-12-02 上集群实测定稿：PVC 事件 ProvisioningFailed "storageclass.storage.k8s.io
+# \"fast-ssd\" not found" 为根因原词；Pod 事件 "pod has unbound immediate
+# PersistentVolumeClaims"；PVC 状态 Pending / STORAGECLASS fast-ssd
+ground_truth:
+  resource_type: deployment
+  resource_name: data-processor
+  namespace: data
+  fault_type: pvc-storageclass-not-found
+  fault_signature: [fast-ssd, PersistentVolumeClaim, unbound, ProvisioningFailed]
