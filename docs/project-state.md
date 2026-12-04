@@ -1,22 +1,20 @@
 # 项目当前状态
 
-> 最后更新：2026-12-02（`0.1.7` 场景加固：`pvc-unbound` 上集群复核 + judge 三次全绿 + chat 验收通过，场景库 15/16）
+> 最后更新：2026-12-04（`0.1.7` 场景加固：scenario-hardening 功能全部 merged，4 个新场景 + 16 场景六维难度回填合入 main #221；场景库 16/16）
 
 ## 当前阶段
 
-**`0.2.0` / 完备不脆弱的证据型诊断助手：🚧 进行中**（远景 2026-08-21 定稿，笔记 `plan/version/0.2.0.md`；定位与排序依据在笔记仓）。对标 codex / opencode 的工程完备度（不中断、不断崖、不截断）。版本节奏：小版本递增，每个 0.1.x = 一个可用的正式实现，完成即打 tag 发布；0.2.0 = 收口版本（含全部增量）。三创新点（代表性投影 / 主动取证决策 / 分层记忆）已随 0.1.1–0.1.3 交付；产品完备地基（持久化 / 流式 / map-reduce 全覆盖）已随 0.1.4 交付；对外完备批已随 0.1.5 交付；**行内命令体验批已随 0.1.6 交付（2026-10-22，v0.1.6 发布）**。
-
-**活跃小版本 `0.1.7` / 能力验证与加固：🚧 进行中**（2026-10-22 立项，2026-12-01 追加代码健康批，笔记 `plan/0.1.7/`）。动机：0.2.0 的「不脆弱」此前无人测——场景库带理论难度、trace 采实际花费，两者相减即收敛度；同批追加文档减负与代码整理，在下一轮开发前建立轻量健康基线。
+**`0.2.0` / 完备不脆弱的证据型诊断助手：🚧 进行中**（远景 2026-08-21 定稿，笔记 `plan/version/0.2.0.md`；定位与排序依据在笔记仓）。对标 codex / opencode 的工程完备度（不中断、不断崖、不截断）。版本节奏：小版本递增，每个 0.1.x = 一个可用的正式实现，完成即打 tag 发布；0.2.0 = 收口版本（含全部增量）。三创新点（代表性投影 / 主动取证决策 / 分层记忆）已随 0.1.1–0.1.3 交付；产品完备地基（持久化 / 流式 / map-reduce 全覆盖）已随 0.1.4 交付；对外完备批已随 0.1.5 交付；行内命令体验批已随 0.1.6 交付（2026-10-22）。**`0.1.7` 能力验证与加固批 🚧 进行中**（2026-10-22 立项，2026-12-01 追加 code-health 批）。
 
 | 功能 | 状态 | 摘要 |
 | --- | --- | --- |
-| 场景加固（`scenario-hardening`） | ⏳ 进行中 | 4 个新场景（间歇崩溃环 / 双真故障分主次 / PVC 绑不上 / RBAC 受限）+ 16 场景六维难度理论值回填；`scenario.yaml` 只存原子事实，分数由 `aruing scenarios` 机械派生 |
+| 场景加固（`scenario-hardening`） | ✅ 已完成（#221 合入 main 2026-12-04） | 4 个新场景（间歇崩溃环 / 双真故障分主次 / PVC 绑不上 / RBAC 受限）+ 16 场景六维难度理论值回填；`scenario.yaml` 只存原子事实，分数由 `DeriveDifficulty` 机械派生 |
 | 观测接入（`telemetry`） | 未开始 | OTel span 旁路 + Arize Phoenix 自托管后端 + 理论 / 实际对比报告；默认关、`Raw` 不外传、`RunLedger` 仍是唯一权威源 |
 | 代码健康（`code-health`） | 未开始 | 文档减负（读集精简）+ 架构对比（vs pi/codex）+ 代码整理（死代码清除、解耦重构） |
 
 版本级完成标志（详表在笔记 `plan/0.1.7/0.1.7.md`）：4 个新场景五件套 + 16 场景难度回填 + 8 场景实际值采集 + 对比表一条命令产出 + `make check` 与 `make smoke-all`（16 场景）全绿。
 
-版本级完成标志状态：双模式一致且与流式共存无半截 ✅（#198–#207）；`make check` 与 `make smoke-all`（12 场景）全绿 ✅；`v0.1.6` 已发布（2026-10-22，GitHub Release + npm 四包）。
+版本级完成标志状态：场景加固全部 merged ✅（#221，场景库 16/16，六维难度回填全库 ✅）；`make check` 与 `make smoke-all`（16 场景）待验证（telemetry / code-health 未开始）。
 
 ## 版本履历
 
@@ -40,8 +38,8 @@
 | 2 | 其余 8 个场景难度回填（12 既有 − 4 已标注） | ✅ 已完成（PR #215） | 步骤 2：计数口径（证据来源分类）+ 8 个场景原子事实 + 全库回填守卫测试；`aruing scenarios` 12 行难度表完整 |
 | 3 | 新场景 `flapping-crashloop`（间歇性崩溃环） | ✅ 已完成（PR #216，已合并） | 上集群复核通过：间隔不规律（35/39/40s）✅、当前周期无 FATAL ✅、`logs -p` 偶发不可靠已记入 expect ✅；`fault_signature` 定稿为 `[RETRY_BUDGET, retry budget exhausted, FATAL]`；judge 根因命中（3词）、引用零违规、2 轮收敛 |
 | 4 | 新场景 `dual-fault-priority`（双真故障分主次） | ✅ 已完成（PR #217，已合并） | 上集群复核通过：liveness 9090 错配反复 kill ✅、cache-svc selector 恒空 ✅、因果排除 ✅；judge 根因命中、引用零违规、3 轮收敛 |
-| 5 | 新场景 `pvc-unbound`（PVC 绑不上） | ✅ 已完成（PR #218，已合并） | 上集群复核通过：Pod/PVC 双 Pending ✅、`get sc` 无 `fast-ssd` ✅、Pod 事件 `unbound immediate PersistentVolumeClaims` + PVC 事件 `ProvisioningFailed` 原词定稿 signature ✅；judge 三次全绿（根因命中、引用零违规、2–3 轮收敛）、chat 验收 expect 全项命中、用户「资源不够」误判被证据纠正 |
-| 6 | 新场景 `RBAC 受限` | ⏳ 待 PR | 五件套 + 上集群复核 + judge 全绿（2026-12-03）；`fault_signature: [CreateContainerConfigError, app-config]`；`gen-limited-kubeconfig.sh` 随场景入仓 |
+| 5 | 新场景 `pvc-unbound`（PVC 绑不上） | ✅ 已完成（PR #218，已合并） | 上集群复核通过：Pod/PVC 双 Pending ✅、`get sc` 无 `fast-ssd` ✅、Pod 事件 `unbound immediate PersistentVolumeClaims` + PVC 事件 `ProvisioningFailed` 原词定稿 signature ✅；judge 三次全绿（根因命中、引用零违规、2–3 轮收敛）、chat 验收 expect 全项命中 |
+| 6 | 新场景 `rbac-restricted`（RBAC 受限） | ✅ 已完成（PR #220，已合并） | 上集群复核通过：CreateContainerConfigError ✅、`get cm` 返 Forbidden ✅；judge 根因命中、引用零违规、3 轮收敛；chat 验收 L1 命中；kubeconfig 安全加固（mktemp+mv 原子替换）pr-agent 三轮收敛 |
 | 7 | `internal/telemetry` OTel 接入与对比报告 | 未开始 | 笔记 `plan/0.1.7/telemetry/`（步骤待立项） |
 | 8 | 文档减负 | 未开始 | 新会话必读文档精简，读集文件数与行数有明确上限，无跨文档重复事实 |
 | 9 | 架构对比与分析 | 未开始 | 对比 pi/codex 现代 agent 架构，产出 decisions 文档（保留 / 简化 / 删除清单） |
@@ -51,7 +49,7 @@
 
 ## 下一步
 
-**下一项**：步骤 6 `rbac-restricted` PR（五件套 + judge 全绿，待提 PR）。
+**下一项**：步骤 7 `telemetry` 或步骤 8–10 `code-health`（由维护者裁决先动哪个；立项时在笔记仓 `plan/0.1.7/<功能>/` 建功能头与步骤 plan）。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 
