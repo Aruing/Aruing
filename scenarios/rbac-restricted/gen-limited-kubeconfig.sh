@@ -41,11 +41,12 @@ TOKEN=$(kubectl create token "$SA_NAME" -n "$SA_NAMESPACE" --duration=8760h)
 CA_DATA=$(kubectl config view --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}')
 SERVER=$(kubectl config view --raw -o jsonpath='{.clusters[0].cluster.server}')
 
-# 5. 生成限权 kubeconfig
+# 5. 生成限权 kubeconfig（写临时文件后 mv 原子替换，token 从不落到 permissive 路径）
 echo "→ Generating limited kubeconfig: $LIMITED_KUBECONFIG"
 (
   umask 077
-  cat > "$LIMITED_KUBECONFIG" <<EOF
+  TMPFILE=$(mktemp "${LIMITED_KUBECONFIG}.tmp.XXXXXX")
+  cat > "$TMPFILE" <<EOF
 apiVersion: v1
 kind: Config
 clusters:
@@ -65,8 +66,8 @@ users:
   user:
     token: $TOKEN
 EOF
+  mv "$TMPFILE" "$LIMITED_KUBECONFIG"
 )
-chmod 600 "$LIMITED_KUBECONFIG"
 
 echo "✓ Limited kubeconfig created: $LIMITED_KUBECONFIG"
 echo ""
