@@ -1,3 +1,5 @@
+// EXPERIMENT ARM MARKER: D1 last-N / D2 平铺摘要记忆对照臂在本文件（MemoryMethodD1LastN / MemoryMethodD2FlatSummary 与 assembleLastN / assembleFlatSummary）
+// ours tier-aware 组装为产品默认（K-5 保留）；实验臂裁撤时见 code-health decisions S-3
 // tier-aware 组装器：会话历史注入视图按信任类型分层组装（Algorithm 1 第 1–5 行）
 //
 // ours：V = R ∪ W ∪ C——R 索引卡锁定常驻（不参与替换，式 5）、W 最近 w 轮原文、

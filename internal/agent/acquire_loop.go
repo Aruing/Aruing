@@ -1,3 +1,5 @@
+// EXPERIMENT ARM MARKER: 本文件承载 ours 决策循环骨架，B2/B4/B3 实验臂复用此骨架只换选择策略
+// ours 为产品默认（K-7 保留）；实验臂裁撤时见 code-health decisions S-3
 // 取证决策循环（Ours 路径，0.1.2 步骤 3）：a* ← argmax EIG/c 序贯取证 + MSPRT 停止
 //
 // 与旧 investigateLoop（B1 基线）并行、同签名同返回：旧循环零改动保真「现实现」口径，

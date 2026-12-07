@@ -1,3 +1,5 @@
+// EXPERIMENT ARM: B3 ReAct 对照臂（agent.acquire.method=b3-react 时启用）
+// 论文实验（统一实验批）后可整体移除；产品默认 ours
 // B3 ReAct 对比臂的每轮选择器（统一实验批强对照，0.1.2 步骤 5）
 //
 // 形态（冻结裁决 1）：复用 acquireLoop 全部骨架，只把选择策略换为每轮一次
