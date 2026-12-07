@@ -62,3 +62,7 @@ __pycache__/
 
 # 实验数据不进公开仓（归档到笔记仓 gproject/中期/实验数据/）
 eval/results/
+
+# 本地 AI 工具缓存（不进版本仓）
+.archify/
+.claude/
