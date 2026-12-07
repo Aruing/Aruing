@@ -49,7 +49,7 @@
 
 ## 下一步
 
-**下一项**：步骤 7 `telemetry` 或步骤 8–10 `code-health`（由维护者裁决先动哪个；立项时在笔记仓 `plan/0.1.7/<功能>/` 建功能头与步骤 plan）。
+**下一项**：`code-health` 步骤 1（架构对比与 decisions 文档）——功能头已立（笔记仓 `plan/0.1.7/code-health/code-health.md`），步骤 1 在新会话中立项开工。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 
