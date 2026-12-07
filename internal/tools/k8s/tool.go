@@ -1,3 +1,4 @@
+// EXPERIMENT ARM MARKER: C4 llm-rerank 的 NewReranker 在本文件（仅 method=llm-rerank 时装配）
 // 集群查询包提供后端级集群工具
 //
 // 唯一工具通过结构化参数列表直接调用集群命令，不经命令行外壳，不在代码中枚举资源类型或子命令

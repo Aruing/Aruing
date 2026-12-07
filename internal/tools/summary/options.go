@@ -1,3 +1,5 @@
+// EXPERIMENT ARM MARKER: C1/C2/C3 投影基线与 C4 llm-rerank、SimpleStat 消融开关在本文件（fast 为产品默认）
+// 实验臂裁撤时见 code-health decisions S-3 / D-2
 // 表格投影方法开关、预算口径与渲染长度工具
 //
 // 所有方法都是机械投影（#19）：不按资源类型映射、不下健康判断

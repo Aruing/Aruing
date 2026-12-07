@@ -1,3 +1,5 @@
+// EXPERIMENT ARM MARKER: acquire 实验臂开关（AcquireMethod B1/B2/B3/B4）在本文件；b1-serial 为裸编排零值
+// ours 为产品默认（K-7 保留）；实验臂裁撤时见 code-health decisions S-3
 // 智能体包放诊断过程中的推理角色，以及会话总控基线塔
 //
 // 这里的智能体先只是进程内的角色边界，不代表独立服务
