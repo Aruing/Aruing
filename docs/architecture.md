@@ -2,7 +2,7 @@
 
 本文档记录 aruing 的架构事实，面向开发者、AI 工具和想了解项目的人。只放当前事实，不放设计推理过程。
 
-> 设计推理、备选方案、阶段讨论位于 `arui-note/aruing/` 笔记目录。
+> 设计推理、备选方案、阶段讨论位于私人笔记仓 `aruing-note`。
 
 ## 诊断流程
 
@@ -116,7 +116,7 @@ Run ←──SessionID（升格时）────┘
 
 ## 硬约束
 
-后续开发不得违反（与 `arui-note/aruing/plan/0.0.1-beta1/2026-7-15.md` 一致并增补）：
+后续开发不得违反（与 `笔记仓 plan/archive/0.0.1/0.0.1-beta1/2026-7-15.md` 一致并增补）：
 
 1. 不恢复 `Scope`，不增加固定 Kubernetes 资源字段
 2. 不枚举用户操作、资源类型和关系类型
@@ -140,4 +140,4 @@ Run ←──SessionID（升格时）────┘
 
 20. **终端交互（TUI）是纯展示层**：`aruing chat` 的终端交互（bubbletea 等）只做渲染与输入捕获，所有证据 / 结论来自 `session.Turn` 的 `TurnResult` 与 `RunLedger`，TUI 不得成为第二真相源、不得假装 `Evidence` / `Verdict`（守 #4 / #5）；样式经主题（`tui.theme` 内置基底 + `tui.theme_file` YAML 覆盖），代码不得硬编码颜色 / 边框（为可定制留路）；Model 须预留 streaming buffer 字段、View 渲染对 streaming 友好（为流式响应留位，见笔记 `plan/arc/streaming-response.md`）。详见笔记 `plan/arc/tui.md`
 
-与约束冲突时按 `arui-note` 既有"禁止回退"流程处理：未经维护者重新批准不得违反。
+与约束冲突时按笔记仓既有"禁止回退"流程处理：未经维护者重新批准不得违反。

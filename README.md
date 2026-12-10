@@ -152,4 +152,4 @@ Full list: [`docs/architecture.md`](docs/architecture.md#硬约束) (incl. #15�
 | [`AGENTS.md`](AGENTS.md) | AI tooling / skill install |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute: setup, PR rules, verification |
 
-Longer design notes live in a private `arui-note/aruing/` notebook (maintainer only).
+Longer design notes live in the private `aruing-note` notebook repo (maintainer only).

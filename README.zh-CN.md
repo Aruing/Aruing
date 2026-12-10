@@ -24,11 +24,7 @@
 
 ## 当前阶段
 
-**`0.1.6` —— 行内命令体验批。** 现在在 `aruing chat` 里输入 `/` 就会浮现命令面板：每条命令连同用途一起列出，随输入实时过滤，↑/↓ 选择、Tab 补全、Enter 执行、Esc 关闭——inline 与 app 双模式完全一致，键位就印在面板底行。菜单与 `/help` 出自同一张命令表，所以面板本身就是命令的权威参考。命令集也扩了：`/clear` 只清屏幕显示（会话数据完整留在磁盘，`/sessions` 与 `chat --session` 仍可取回），`/theme dark|light|auto` 就地为当前进程换主题（要持久化改 `tui.theme`），裸 `/session` 打开会话选择器——方向键浏览、输入即过滤、Enter 切换、Esc 取消。0.1.0–0.1.5 的能力全部保留：真集群 + 真 LLM 诊断、交互式流式对话、证据导航与超巨输出翻页、跨重启澄清挂起与恢复、代表性投影、取证决策与分层记忆方法开关、可复现评测基准、12 个故障场景、一行安装、npm 分发与自更新。
-
-尚未构建：带审批的写工具、多集群、Web UI（计划 0.3+）。路线图见 [`docs/project-state.md`](docs/project-state.md)。
-
-已随 [`v0.1.6`](https://github.com/Aruing/Aruing/releases/tag/v0.1.6) 发布（2026-10-22）。
+**`0.1.7` —— 能力加固批（进行中）。** 十六个故障场景与六维难度评分；`code-health` 重构进行中。最新发布：[`v0.1.6`](https://github.com/Aruing/Aruing/releases/tag/v0.1.6)（2026-10-22）——行内命令面板（`/` 菜单）、会话选择器、运行时换主题。实时路线图与工作单元见 [`docs/project-state.md`](docs/project-state.md)。
 
 ⚠️ 当前仅支持简单试用 / 测试——未达生产可用。
 
@@ -128,7 +124,7 @@ make lab-chat NAME=crashloop-bad-image MSG="why is demo-api in demo not starting
 make lab-down NAME=crashloop-bad-image
 ```
 
-当前内置十三个场景：`crashloop-bad-image`、`svc-wrong-selector`、`same-name-multi-ns`（含多轮澄清挂起 case）、`log-time-window`（证据时间窗切片）、`bigtable-fleet`（超大表全覆盖 map-reduce 分片投影；经场景级 `chat-env` 注入非默认投影方法）、`configmap-missing`（启动配置缺失）、`oom-killed`（内存超限）、`pending-nodeselector`（调度约束不满足）、`flapping-crashloop`（崩溃间隔不规律：单次 `logs` 看着正常，致命行只留在更早的重启周期），以及四个高难场景——症状与根因拉开因果距离、现场埋须证据排除的诱饵：`shared-config-drift`（配置漂移双诱饵）、`rollout-stuck`（探针端口抄错 + HPA 顺口凶手）、`quota-vs-scheduler`（配额拒绝 vs nodeSelector 诱饵）、`netpol-misfire`（跨 ns 网络策略标签错配，数据面模拟；高难判定口径见 `scenarios/README.md`）。每场景随附 `probe.yaml`（脚本化长会话素材，基准 probe 维消费）。`lab-chat` / `lab-kube` 自动注入 KUBECONFIG（无需手动 export）。不进 `make test` / CI；本地需 Docker + kind + kubectl。
+当前内置十六个场景：`crashloop-bad-image`、`svc-wrong-selector`、`same-name-multi-ns`（含多轮澄清挂起 case）、`log-time-window`（证据时间窗切片）、`bigtable-fleet`（超大表全覆盖 map-reduce 分片投影；经场景级 `chat-env` 注入非默认投影方法）、`configmap-missing`（启动配置缺失）、`oom-killed`（内存超限）、`pending-nodeselector`（调度约束不满足）、`flapping-crashloop`（崩溃间隔不规律：单次 `logs` 看着正常，致命行只留在更早的重启周期），以及七个高难场景——症状与根因拉开因果距离、现场埋须证据排除的诱饵：`dual-fault-priority`（双独立真故障分主次）、`pvc-unbound`（StorageClass 缺失，Pod 与 PVC 双 Pending）、`rbac-restricted`（读 ConfigMap 被 Forbidden 导致 CreateContainerConfigError）、`shared-config-drift`（配置漂移双诱饵）、`rollout-stuck`（探针端口抄错 + HPA 顺口凶手）、`quota-vs-scheduler`（配额拒绝 vs nodeSelector 诱饵）、`netpol-misfire`（跨 ns 网络策略标签错配，数据面模拟；高难判定口径见 `scenarios/README.md`）。每场景随附 `probe.yaml`（脚本化长会话素材，基准 probe 维消费）。`lab-chat` / `lab-kube` 自动注入 KUBECONFIG（无需手动 export）。不进 `make test` / CI；本地需 Docker + kind + kubectl。
 
 ### 配置与本地 LLM
 
@@ -136,12 +132,9 @@ make lab-down NAME=crashloop-bad-image
 
 ## 约束（摘要）
 
-- 实体扁平、经 `RunID` 关联——`Run` 不嵌套  
-- 线索未经环境确认不得成为 `Target`  
-- 模型输出 ≠ Evidence；Verdict 必须引用 Evidence  
-- 不枚举用户操作 / 资源类型；不得用人为 N 条上限阉割正常能力（超预算 → 压缩，不静默丢弃）  
-- 工具不限定读写；授权由 Policy 把关。当前注册只读工具；写工具带审批后开放  
-- `run` → Orchestrator；`chat` → Session.Turn + Tower；共用 Dispatcher  
+- 线索未经集群真实确认不得成为 `Target`；模型输出 ≠ Evidence；Verdict 必须引用 Evidence
+- 不得用人为上限阉割正常能力：超预算 → 压缩，不静默丢弃（#18）
+- 工具只经 Dispatcher + Policy；`run` → Orchestrator，`chat` → Session.Turn + Tower
 
 完整清单：[`docs/architecture.md`](docs/architecture.md#硬约束)（含 #15–#20）。
 
@@ -159,4 +152,4 @@ make lab-down NAME=crashloop-bad-image
 | [`AGENTS.md`](AGENTS.md) | AI 工具约定 / skill 安装 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 参与贡献：环境、PR 规则、验证要求 |
 
-更长的设计笔记在私人 `arui-note/aruing/` 笔记目录（仅维护者）。
+更长的设计笔记在私人笔记仓 `aruing-note`（仅维护者）。
