@@ -24,11 +24,7 @@ Tools go through a shared **Registry / Dispatcher** (shell-less kubectl backend,
 
 ## Current stage
 
-**`0.1.6` — inline command experience.** Typing `/` inside `aruing chat` now opens a command panel: every command with its purpose, filtered as you type, with ↑/↓ to select, Tab to complete, Enter to run and Esc to dismiss — identical in inline and app modes, and the key set is printed in the panel itself. The menu and `/help` come from one command table, so the panel is the authoritative reference. The command set grew too: `/clear` wipes the display only (session data stays fully on disk and remains recoverable via `/sessions` and `chat --session`), `/theme dark|light|auto` switches the theme for the running process (persist it with `tui.theme`), and bare `/session` opens a session picker you can arrow through, filter by typing, switch with Enter and cancel with Esc. Everything from 0.1.0–0.1.5 still applies: real-cluster + real-LLM diagnosis, interactive streaming chat, evidence navigation with paged spool reads, clarify-suspend/resume across restarts, representative projection, acquire-loop & tiered-memory method switches, reproducible benchmark, thirteen fault scenarios, one-line install, npm distribution and self-update.
-
-Not yet built: write tools with approval, multi-cluster, Web UI (planned 0.3+). See [`docs/project-state.md`](docs/project-state.md) for the live roadmap.
-
-Shipped in release [`v0.1.6`](https://github.com/Aruing/Aruing/releases/tag/v0.1.6) (2026-10-22).
+**`0.1.7` — capability hardening (in progress).** Sixteen fault scenarios with six-dimension difficulty ratings; `code-health` refactoring underway. Latest release: [`v0.1.6`](https://github.com/Aruing/Aruing/releases/tag/v0.1.6) (2026-10-22) — inline command panel (`/` menu), session picker, runtime theme switching. See [`docs/project-state.md`](docs/project-state.md) for the live roadmap and work units.
 
 ⚠️ Only simple trials / testing are supported right now — not production-ready.
 
@@ -128,7 +124,7 @@ make lab-chat NAME=crashloop-bad-image MSG="why is demo-api in demo not starting
 make lab-down NAME=crashloop-bad-image
 ```
 
-Thirteen scenarios ship today: `crashloop-bad-image`, `svc-wrong-selector`, `same-name-multi-ns` (incl. a multi-turn clarify-suspend case), `log-time-window` (evidence time-window slicing), `bigtable-fleet` (oversized-table full-coverage map-reduce projection; a scenario-level `chat-env` file injects the non-default projection method), `configmap-missing` (CreateContainerConfigError), `oom-killed`, `pending-nodeselector`, `flapping-crashloop` (irregular restart intervals: a single `logs` read looks healthy and the fatal line only lives in earlier restart cycles), plus four high-difficulty ones that keep symptom and root cause apart and plant decoy faults an agent must rule out with evidence — `shared-config-drift` (config drift + two decoys), `rollout-stuck` (probe-port typo behind an HPA red herring), `quota-vs-scheduler` (quota-rejected creation vs a nodeSelector decoy), `netpol-misfire` (cross-namespace NetworkPolicy label typo, data-plane simulated; high-difficulty judging caveat in `scenarios/README.md`). Every scenario ships a `probe.yaml` (scripted long-session material consumed by the benchmark probe dimension). `lab-chat` / `lab-kube` inject KUBECONFIG for you (no manual export). Not part of `make test` / CI; requires Docker + kind + kubectl locally.
+Sixteen scenarios ship today: `crashloop-bad-image`, `svc-wrong-selector`, `same-name-multi-ns` (incl. a multi-turn clarify-suspend case), `log-time-window` (evidence time-window slicing), `bigtable-fleet` (oversized-table full-coverage map-reduce projection; a scenario-level `chat-env` file injects the non-default projection method), `configmap-missing` (CreateContainerConfigError), `oom-killed`, `pending-nodeselector`, `flapping-crashloop` (irregular restart intervals: a single `logs` read looks healthy and the fatal line only lives in earlier restart cycles), plus seven high-difficulty ones that keep symptom and root cause apart and plant decoy faults an agent must rule out with evidence — `shared-config-drift` (config drift + two decoys), `rollout-stuck` (probe-port typo behind an HPA red herring), `quota-vs-scheduler` (quota-rejected creation vs a nodeSelector decoy), `netpol-misfire` (cross-namespace NetworkPolicy label typo, data-plane simulated; high-difficulty judging caveat in `scenarios/README.md`), `dual-fault-priority` (two independent real faults with distinct priority), `pvc-unbound` (StorageClass missing, Pod and PVC both Pending), `rbac-restricted` (Forbidden on ConfigMap read causing CreateContainerConfigError). Every scenario ships a `probe.yaml` (scripted long-session material consumed by the benchmark probe dimension). `lab-chat` / `lab-kube` inject KUBECONFIG for you (no manual export). Not part of `make test` / CI; requires Docker + kind + kubectl locally.
 
 ### Configuration & local LLM
 
@@ -136,12 +132,9 @@ Full reference: [`aruing.example.yaml`](aruing.example.yaml) (annotated: llm / t
 
 ## Constraints (short)
 
-- Flat entities linked by `RunID`—no nested `Run`  
-- Clues are not Targets until the environment confirms them  
-- Model output ≠ Evidence; Verdicts must cite Evidence  
-- No enumerating user ops / resource types; no artificial N-item amputations of normal capability (over budget → compact, don’t silently drop)  
-- Tools are not inherently R/O; policy gates execution. Read tools registered now; write tools later with approval  
-- `run` → Orchestrator; `chat` → Session.Turn + Tower; same Dispatcher  
+- Clues are not Targets until confirmed in the real cluster; model output ≠ Evidence; Verdicts must cite Evidence
+- No artificial capability limits: over budget → compact, don't silently drop (#18)
+- Tools only through Dispatcher + Policy; `run` → Orchestrator, `chat` → Session.Turn + Tower
 
 Full list: [`docs/architecture.md`](docs/architecture.md#硬约束) (incl. #15–#20).
 
