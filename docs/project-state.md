@@ -1,6 +1,6 @@
 # 项目当前状态
 
-> 最后更新：2026-12-10（`0.1.7` code-health 步骤 2（文档减负）完成：五必读文档全部 ≤200 行、读集 = 5、无跨文档重复事实；zh-CN README 同步；stale 路径引用修正）
+> 最后更新：2026-12-11（`0.1.7` code-health 步骤 2（文档减负）完成；步骤 3+ 范围核对：S-1/S-2/D-1 已随步骤 1（#222）落地，剩余 S-3 实验臂标记、S-4 context.go 职责边界评估、D-2 SimpleStat 待维护者确认）
 
 ## 当前阶段
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 场景加固（`scenario-hardening`） | ✅ 已完成（#221 合入 main 2026-12-04） | 4 个新场景（间歇崩溃环 / 双真故障分主次 / PVC 绑不上 / RBAC 受限）+ 16 场景六维难度理论值回填；`scenario.yaml` 只存原子事实，分数由 `DeriveDifficulty` 机械派生 |
 | 观测接入（`telemetry`） | 未开始 | OTel span 旁路 + Arize Phoenix 自托管后端 + 理论 / 实际对比报告；默认关、`Raw` 不外传、`RunLedger` 仍是唯一权威源 |
-| 代码健康（`code-health`） | 🚧 进行中（步骤 1/2 merged） | 架构对比（vs pi/codex）+ 文档减负（读集精简）+ 代码整理（死代码清除、解耦重构）；步骤 1（占位包删除 + 文件拆分 + 实验臂标记，#222）、步骤 2（五必读文档 ≤200 行 + handoff 改名 + zh-CN 同步）已合入；下一步 = 步骤 3+（代码整理，按 decisions S/D 清单立 plan） |
+| 代码健康（`code-health`） | 🚧 进行中（步骤 1/2 merged） | 架构对比（vs pi/codex）+ 文档减负（读集精简）+ 代码整理（死代码清除、解耦重构）；步骤 1（占位包删除 + 文件拆分 + 实验臂标记，#222）、步骤 2（五必读文档 ≤200 行 + handoff 改名 + zh-CN 同步）已合入；步骤 3+ 剩余范围见下一项 |
 
 版本级完成标志（详表在笔记 `plan/0.1.7/0.1.7.md`）：4 个新场景五件套 + 16 场景难度回填 + 8 场景实际值采集 + 对比表一条命令产出 + `make check` 与 `make smoke-all`（16 场景）全绿。
 
@@ -49,7 +49,7 @@
 
 ## 下一步
 
-**下一项**：`code-health` 步骤 3+（代码整理）——步骤 1/2 已完成（#222 / 文档减负直提 main 2026-12-10）；步骤 3+ 按 `decisions-arch-compare.md` 的 S/D 清单现场立项（S-1/S-2 拆文件已在步骤 1 部分 完成，S-4 context.go 职责边界与 D-2 SimpleStat 待确认后执行），实施前立步骤 plan。
+**下一项**：`code-health` 步骤 3+（代码整理）——2026-12-11 范围核对：S-1（orchestrator 拆分）/ S-2（tower 拆分）/ D-1（4 占位包删除）已随步骤 1（#222）落地，orchestrator.go 994 行、tower.go 851 行、context.go 402 行；剩余三项——S-3（实验臂文件顶部加 `// EXPERIMENT ARM:` 标记，机械改动）、S-4（context.go 职责边界：tier 策略选择与视图组装 vs prompt payload 拼接，评估是否再拆）、D-2（SimpleStat 消融臂删除，待维护者确认论文实验数据采集是否结束）。实施前立步骤 plan。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 
