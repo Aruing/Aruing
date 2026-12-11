@@ -316,9 +316,9 @@ func newSessionStackFull(factory *core.Factory, cfg config.Config, progress io.W
 	}, nil
 }
 
-// 配置记忆组装：方法解析失败启动即错（不静默回落）；实验臂须显式配置，产品默认 ours
+// 配置记忆组装：方法解析失败启动即错（不静默回落）；产品默认 ours
 func configureMemory(tower *agent.TowerResponder, cfg config.Config) error {
-	if err := tower.SetMemoryMethod(cfg.Agent.Memory.Method, cfg.Agent.Memory.LastN); err != nil {
+	if err := tower.SetMemoryMethod(cfg.Agent.Memory.Method); err != nil {
 		return fmt.Errorf("agent.memory.method: %w", err)
 	}
 	return nil

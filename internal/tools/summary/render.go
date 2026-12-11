@@ -210,7 +210,6 @@ func renderGreedy(b *strings.Builder, columns []string, rows [][]string, opts Re
 		Lambda:        opts.Lambda,
 		UniformWeight: opts.UniformWeight,
 		Knapsack:      opts.Method == MethodGreedyKnapsack,
-		SimpleStat:    opts.SimpleStat,
 	})
 	fmt.Fprintf(b, "  代表性子集 %d 行（头尾锚 + 加权贪心，行号升序）：\n", len(picks.Selected))
 	WriteRows(b, RowsByIndex(rows, picks.Selected))

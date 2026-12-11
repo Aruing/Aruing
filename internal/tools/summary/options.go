@@ -1,5 +1,5 @@
-// EXPERIMENT ARM MARKER: C1/C2/C3 投影基线与 C4 llm-rerank、SimpleStat 消融开关在本文件（fast 为产品默认）
-// 实验臂裁撤时见 code-health decisions S-3 / D-2
+// EXPERIMENT ARM MARKER: C1/C2/C3 投影基线与 C4 llm-rerank 在本文件（fast 为产品默认）
+// 实验臂裁撤时见 code-health decisions S-3
 // 表格投影方法开关、预算口径与渲染长度工具
 //
 // 所有方法都是机械投影（#19）：不按资源类型映射、不下健康判断
@@ -81,9 +81,6 @@ type RenderOptions struct {
 	Lambda float64
 	// 覆盖权重均匀化（对照实验）；默认 log2 稀有度加权
 	UniformWeight bool
-	// 简单统计量消融臂（bench 注入）：异常分不用 PCA/T²，用行长 |z| + 非常规取值计数
-	// 不进 config 与方法名——消融臂不是产品开关，配置面零暴露
-	SimpleStat bool
 	// C4 LLM 重排回调；method=llm-rerank 时必非 nil（装配层校验，渲染层防御性报错）
 	Rerank RerankFunc
 }

@@ -107,11 +107,8 @@ type Acquire struct {
 // 方法名解析与校验在装配层（启动明确失败，不静默回落，照 tools.projection / agent.acquire 先例）
 // 对应环境变量 ARUING_AGENT_MEMORY_*
 type Memory struct {
-	// ours | d1-last-n | d2-flat-summary（后两者为实验对照臂：纯记忆策略，
-	// 无索引卡无回灌；D1 last-N 违反 #18 仅实验豁免）；空 = ours（产品默认）
+	// ours；空 = ours（产品默认）
 	Method string `yaml:"method"`
-	// D1 保留的最近消息条数；0 = 默认 20（实验扫描用）；其余方法不读
-	LastN int `yaml:"last_n"`
 }
 
 // 表格投影配置：方法开关与预算口径，透传给投影层
@@ -206,7 +203,6 @@ func LoadFrom(getenv func(string) string) Config {
 			},
 			Memory: Memory{
 				Method: strings.TrimSpace(getenv("ARUING_AGENT_MEMORY_METHOD")),
-				LastN:  parseIntEnv(getenv("ARUING_AGENT_MEMORY_LAST_N")),
 			},
 		},
 		TUI: TUI{
@@ -323,11 +319,6 @@ func MergeEnvLookup(base Config, lookup func(string) (string, bool)) Config {
 	if v, ok := lookup("ARUING_AGENT_MEMORY_METHOD"); ok {
 		if t := strings.TrimSpace(v); t != "" {
 			out.Agent.Memory.Method = t
-		}
-	}
-	if v, ok := lookup("ARUING_AGENT_MEMORY_LAST_N"); ok {
-		if n := parseIntEnv(v); n > 0 {
-			out.Agent.Memory.LastN = n
 		}
 	}
 	if v, ok := lookup("ARUING_TUI_THEME"); ok {

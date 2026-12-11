@@ -79,8 +79,8 @@ func TestBenchMatrixValidate(t *testing.T) {
 	if err := DefaultBenchMatrix().Validate(); err != nil {
 		t.Fatalf("默认矩阵应合法：%v", err)
 	}
-	if got := DefaultBenchMatrix().Units(); got != 2700 {
-		t.Fatalf("默认矩阵应 2700 单元，got %d", got)
+	if got := DefaultBenchMatrix().Units(); got != 2400 {
+		t.Fatalf("默认矩阵应 2400 单元，got %d", got)
 	}
 	cases := []struct {
 		name string

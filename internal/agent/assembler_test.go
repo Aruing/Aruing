@@ -129,65 +129,18 @@ func TestAssembleTieredViewNilClient(t *testing.T) {
 	}
 }
 
-// D1：只保留最近 N 条原文，无 checkpoint / 卡片 / 折叠
-func TestAssembleLastN(t *testing.T) {
-	history := longHistory(30, map[int]string{1: "e_old"})
-	view := assembleLastN(history, 6)
-	if len(view.Hist) != 6 {
-		t.Fatalf("want 6 msgs got %d", len(view.Hist))
-	}
-	if view.CheckpointContent != "" {
-		t.Fatal("D1 must not produce checkpoint")
-	}
-	// 旧内容不可见：第 1 轮的证据编号不在窗口
-	for _, m := range view.Hist {
-		if strings.Contains(m.Content, "e_old") || strings.Contains(m.Content, "[folded]") {
-			t.Fatalf("D1 window must be verbatim tail only: %+v", m)
-		}
-	}
-	// 少于 N 条时全量
-	short := longHistory(2, nil)
-	if v := assembleLastN(short, 20); len(v.Hist) != 4 {
-		t.Fatalf("short history must stay full: %d", len(v.Hist))
-	}
-}
-
-// D2：全历史一段摘要常驻（C1 兜地址），无窗口
-func TestAssembleFlatSummary(t *testing.T) {
-	history := longHistory(10, map[int]string{3: "e_3"})
-	client := newMockLLMClient(t, func(w http.ResponseWriter, r *http.Request) {
-		writeChatCompletion(w, `{"summary":"全程对话概览","run_ids":[],"open_questions":[]}`)
-	})
-	view, err := assembleFlatSummary(context.Background(), client, history, 1_000)
-	if err != nil {
-		t.Fatalf("assemble: %v", err)
-	}
-	if len(view.Hist) != 1 || view.Hist[0].Mode != session.ModeCheckpoint {
-		t.Fatalf("D2 view must be single checkpoint: %+v", view.Hist)
-	}
-	if !strings.Contains(view.CheckpointContent, "e_3") {
-		t.Fatalf("flat summary lost addr: %q", view.CheckpointContent)
-	}
-	// 无客户端退化路径可用
-	if _, err := assembleFlatSummary(context.Background(), nil, history, 500); err != nil {
-		t.Fatalf("nil client: %v", err)
-	}
-}
-
 // 方法解析：空 = ours；未知报错
 func TestParseMemoryMethod(t *testing.T) {
 	for in, want := range map[string]MemoryMethod{
-		"":                MemoryMethodOurs,
-		"ours":            MemoryMethodOurs,
-		"d1-last-n":       MemoryMethodD1LastN,
-		"d2-flat-summary": MemoryMethodD2FlatSummary,
+		"":     MemoryMethodOurs,
+		"ours": MemoryMethodOurs,
 	} {
 		got, err := ParseMemoryMethod(in)
 		if err != nil || got != want {
 			t.Fatalf("parse %q: got %v err %v want %v", in, got, err, want)
 		}
 	}
-	if _, err := ParseMemoryMethod("last-n"); err == nil {
+	if _, err := ParseMemoryMethod("d1-last-n"); err == nil {
 		t.Fatal("unknown method must error")
 	}
 }
