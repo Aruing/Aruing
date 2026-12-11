@@ -1,9 +1,7 @@
-// 基线塔注入模型的上下文视图：存储层全量历史为权威源；
-// 进模型时预算内尽量全文，超预算做分层压缩，禁止按固定条数静默截断
-//
-// 调用约定：应答入口准备上下文一次；工具环复用同一视图
-// 深层压缩成功时产出检查点正文，由会话轮次落检查点消息
-// 客户端为空时跳过深层压缩，仅做浅层压缩（单测与无大模型路径）
+// 会话历史压缩原语：存储层全量历史为权威源，注入视图按预算分层压缩
+// （L0 单条截断预览 / L1 折叠旧轮 / L2 交接摘要），禁止按固定条数静默截断
+// 调用方为 tier-aware 组装器（assembler.go）：组装策略在彼处，本文件只提供原语
+// L2 摘要依赖客户端；客户端为空时调用方走 L0/L1 降级路径（单测与无大模型路径）
 package agent
 
 import (
@@ -28,10 +26,6 @@ const (
 	defaultMaxMessageContentTokens = 4_000
 	// 浅层截断后保留的估算词元上限（预览窗口）
 	defaultTruncatedPreviewTokens = 800
-	// 深层压缩时近期轮次原文条数（从尾部保留）
-	defaultL2KeepRecentMessages = 6
-	// 深层压缩后若仍超预算，对交接摘要的截断预览词元
-	defaultL2SummaryPreviewTokens = 1_200
 )
 
 // 写入提示词的精简历史项
@@ -142,71 +136,6 @@ func messagesToHist(history []session.Message) []towerHistMsg {
 		})
 	}
 	return msgs
-}
-
-// 组装注入模型的上下文视图，超预算时依次应用浅层到深层压缩
-// 客户端可为空：跳过深层压缩（单测与无大模型路径）
-// 深层压缩成功时检查点正文非空，供会话轮次落检查点
-func prepareTowerContext(
-	ctx context.Context,
-	client llm.Client,
-	history []session.Message,
-	budgetTokens int,
-	maxMsgTokens int,
-	previewTokens int,
-) (towerContextView, error) {
-	if budgetTokens <= 0 {
-		budgetTokens = defaultTowerContextBudgetTokens
-	}
-	if maxMsgTokens <= 0 {
-		maxMsgTokens = defaultMaxMessageContentTokens
-	}
-	if previewTokens <= 0 {
-		previewTokens = defaultTruncatedPreviewTokens
-	}
-
-	hist := messagesToHist(history)
-	priors := extractPriorDiagnostics(history)
-
-	// 预算内：全文注入，不做任何压缩
-	if estimateHistTokens(hist)+estimatePriorTokens(priors) <= budgetTokens {
-		return towerContextView{Hist: hist, Priors: priors}, nil
-	}
-
-	// 浅层：单条超长截断预览，完整消息仍在存储层
-	hist = compactL0(hist, maxMsgTokens, previewTokens)
-	priors = extractPriorFromHist(hist)
-	if estimateHistTokens(hist)+estimatePriorTokens(priors) <= budgetTokens {
-		return towerContextView{Hist: hist, Priors: priors}, nil
-	}
-
-	// 中层：诊断优先，折叠旧非诊断轮
-	hist = compactL1(hist, budgetTokens, priors)
-	priors = extractPriorFromHist(hist)
-	if estimateHistTokens(hist)+estimatePriorTokens(priors) <= budgetTokens {
-		return towerContextView{Hist: hist, Priors: priors}, nil
-	}
-
-	// 深层：交接摘要加近期原文；无客户端则停在中层结果
-	if client == nil {
-		return towerContextView{Hist: hist, Priors: priors}, nil
-	}
-	return compactL2(ctx, client, hist, budgetTokens)
-}
-
-// 兼容旧测试与无大模型路径：仅走浅层与中层，不触发深层压缩
-func buildTowerContextView(
-	history []session.Message,
-	budgetTokens int,
-	maxMsgTokens int,
-	previewTokens int,
-) (hist []towerHistMsg, priors []towerPriorDiagnostic) {
-	view, err := prepareTowerContext(context.Background(), nil, history, budgetTokens, maxMsgTokens, previewTokens)
-	if err != nil {
-		// 空客户端路径不应失败；回退为未压缩视图
-		return messagesToHist(history), extractPriorDiagnostics(history)
-	}
-	return view.Hist, view.Priors
 }
 
 // 从已压缩的历史重生先前诊断，规则与从全量历史提取一致
@@ -377,121 +306,6 @@ func foldLine(m towerHistMsg) string {
 	return ensureAddrCoverage(m.Content, line, nil)
 }
 
-// 深层：对装不下的旧段做交接摘要，保留近期原文
-// 返回的检查点正文供会话轮次落库；注入视图为检查点加近期原文
-func compactL2(
-	ctx context.Context,
-	client llm.Client,
-	hist []towerHistMsg,
-	budgetTokens int,
-) (towerContextView, error) {
-	if len(hist) == 0 {
-		return towerContextView{Hist: hist, Priors: nil}, nil
-	}
-
-	keepN := defaultL2KeepRecentMessages
-	if keepN > len(hist) {
-		keepN = len(hist)
-	}
-	split := len(hist) - keepN
-	if split <= 0 {
-		// 无旧段可摘要：回退中层再压近期
-		hist = compactL1(hist, budgetTokens, nil)
-		return towerContextView{Hist: hist, Priors: extractPriorFromHist(hist)}, nil
-	}
-
-	oldSeg := hist[:split]
-	recent := hist[split:]
-
-	summary, err := generateHandoffSummary(ctx, client, oldSeg)
-	if err != nil {
-		return towerContextView{}, err
-	}
-
-	// 注入视图与落库正文同源，便于下一轮历史识别检查点
-	checkpointBody := formatCheckpointContent(summary)
-	// C1 机械兑底：不信任模型 run_ids 输出，oldSeg 全部地址（含 RunID 字段）缺失即补附
-	// 上游 L0/L1 出口已过 C1，此处比对基线仍含原始全部地址，链条不断
-	checkpointBody = ensureAddrCoverage(histAddrSource(oldSeg), checkpointBody, nil)
-	merged := make([]towerHistMsg, 0, 1+len(recent))
-	merged = append(merged, towerHistMsg{
-		Role:    session.RoleAssistant,
-		Mode:    session.ModeCheckpoint,
-		Content: checkpointBody,
-	})
-	merged = append(merged, recent...)
-
-	// 仍超预算：优先压近期；检查点最后才截注入视图（落库始终完整）
-	merged = fitMergedL2View(merged, budgetTokens, checkpointBody)
-
-	priors := extractPriorFromHist(merged)
-	return towerContextView{
-		Hist:              merged,
-		Priors:            priors,
-		CheckpointContent: checkpointBody,
-	}, nil
-}
-
-// 深层合并后压预算：先折或截近期，不动检查点；仍超才截检查点注入正文
-// 截断始终以完整检查点正文为源，避免先折叠再截断丢失交接内容
-// 检查点完整正文由调用方单独持有，本函数只改注入历史
-func fitMergedL2View(merged []towerHistMsg, budgetTokens int, checkpointBody string) []towerHistMsg {
-	if len(merged) == 0 {
-		return merged
-	}
-	out := make([]towerHistMsg, len(merged))
-	copy(out, merged)
-
-	const maxPasses = 10_000
-	for pass := 0; pass < maxPasses && estimateHistTokens(out) > budgetTokens; pass++ {
-		// 优先折近期非诊断，跳过检查点
-		if idx := firstUnfoldedNonDiagnosticSkipCheckpoint(out); idx >= 0 {
-			out[idx].Content = foldLine(out[idx])
-			continue
-		}
-		// 再截近期诊断
-		if idx := firstUntruncatedDiagnostic(out); idx >= 0 {
-			prev := out[idx].Content
-			out[idx].Content = truncateContentPreview(prev, defaultTruncatedPreviewTokens/2)
-			if out[idx].Content == prev {
-				out[idx].Content = forceCompactMark(prev)
-			}
-			continue
-		}
-		break
-	}
-
-	// 近期已尽力仍超：才截检查点注入视图（源用完整正文）
-	if estimateHistTokens(out) > budgetTokens {
-		for i := range out {
-			if out[i].Mode != session.ModeCheckpoint {
-				continue
-			}
-			out[i].Content = truncateContentPreview(checkpointBody, defaultL2SummaryPreviewTokens)
-			break
-		}
-	}
-	return out
-}
-
-// 返回最旧尚未折叠的非诊断下标，跳过检查点
-// 供深层压缩后压预算：先腾近期空间；无候选时返回负一
-func firstUnfoldedNonDiagnosticSkipCheckpoint(hist []towerHistMsg) int {
-	for i, m := range hist {
-		if m.Mode == session.ModeCheckpoint {
-			continue
-		}
-		if isDiagnosticHist(m) {
-			continue
-		}
-		if strings.HasPrefix(m.Content, "[folded]") {
-			continue
-		}
-		return i
-	}
-	return -1
-}
-
 // 把深层压缩结构化输出格式化为可落库的检查点正文
 func formatCheckpointContent(summary compactLLMOutput) string {
 	var b strings.Builder
@@ -521,7 +335,7 @@ func generateHandoffSummary(
 		Messages []towerHistMsg `json:"messages"`
 	}{Messages: seg})
 	if err != nil {
-		return compactLLMOutput{}, fmt.Errorf("compact L2 marshal: %w", err)
+		return compactLLMOutput{}, fmt.Errorf("compact marshal: %w", err)
 	}
 
 	var out compactLLMOutput
@@ -529,7 +343,7 @@ func generateHandoffSummary(
 		System: compactPromptTemplate,
 		User:   string(raw),
 	}, &out); gErr != nil {
-		return compactLLMOutput{}, fmt.Errorf("compact L2: %w", gErr)
+		return compactLLMOutput{}, fmt.Errorf("compact summary: %w", gErr)
 	}
 	if strings.TrimSpace(out.Summary) == "" {
 		// 模型空摘要时用规则骨架，避免整轮应答失败
