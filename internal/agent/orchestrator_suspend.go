@@ -222,6 +222,3 @@ func appendEvidence(evidence []core.Evidence, recon *core.Evidence, resolveCount
 	chain = append(chain, evidence[resolveCount:]...) // 调查
 	return chain
 }
-
-// 调查阶段默认规划轮数：一轮，与早期单轮行为等价
-// 调高装配默认值并改多轮提示词后才真正迭代取证

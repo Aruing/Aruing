@@ -135,7 +135,7 @@ func TestRunVersion(t *testing.T) {
 // 组装会话栈在无大模型配置时应硬失败
 func TestNewSessionStackRequiresLLM(t *testing.T) {
 	cfg := config.Config{}
-	_, err := newSessionStack(core.NewFactory(), cfg, &bytes.Buffer{})
+	_, err := newSessionStackFull(core.NewFactory(), cfg, &bytes.Buffer{})
 	if err == nil {
 		t.Fatal("want error without LLM")
 	}

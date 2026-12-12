@@ -132,7 +132,7 @@ func TestCompactL1(t *testing.T) {
 		},
 	}
 	// 中等偏紧预算：应先折非诊断
-	out := compactL1(hist, 80, nil)
+	out := compactL1(hist, 80)
 	folded := 0
 	for _, m := range out {
 		if strings.HasPrefix(m.Content, "[folded]") {

@@ -209,7 +209,7 @@ func truncateContentPreview(content string, previewTokens int) string {
 
 // 中层：从最旧开始折叠非诊断消息，尽量保留诊断全文
 // 无法再压仍超预算时停止；存储层仍全量
-func compactL1(hist []towerHistMsg, budgetTokens int, _ []towerPriorDiagnostic) []towerHistMsg {
+func compactL1(hist []towerHistMsg, budgetTokens int) []towerHistMsg {
 	if len(hist) == 0 {
 		return hist
 	}
