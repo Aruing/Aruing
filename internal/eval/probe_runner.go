@@ -36,9 +36,9 @@ type ProbeDeps struct {
 
 // 单轮记忆观测量（记录侧口径；agent 侧统计的工程投影）
 type MemoryStats struct {
-	// 记忆方法规范名（ours / d1-last-n / d2-flat-summary）
+	// 记忆方法规范名（ours）
 	Method string `json:"method"`
-	// 定位命中层：lambda1 / lambda2 / none（D1/D2 臂恒 none）
+	// 定位命中层：lambda1 / lambda2 / none
 	LocateLayer string `json:"locate_layer"`
 	// λ₂ 是否实际调用
 	Lambda2Called bool `json:"lambda2_called"`

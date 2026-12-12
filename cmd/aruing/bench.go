@@ -31,7 +31,7 @@ func runBench(args []string, stdout, stderr io.Writer) error {
 		fmt.Fprintln(stderr, "Run the mechanical projection benchmark: table generator x method x budget x")
 		fmt.Fprintln(stderr, "root-cause position x seed, judged by eval.ProjectionHit (no LLM, no cluster).")
 		fmt.Fprintln(stderr, "")
-		fmt.Fprintln(stderr, "Methods: fast, greedy, greedy-knapsack, full, head-tail, uniform, random, simplestat.")
+		fmt.Fprintln(stderr, "Methods: fast, greedy, greedy-knapsack, full, head-tail, uniform, random.")
 		fmt.Fprintln(stderr, "")
 		fmt.Fprintln(stderr, "Flags:")
 		fs.PrintDefaults()

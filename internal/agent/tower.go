@@ -89,10 +89,9 @@ type TowerResponder struct {
 }
 
 // 单轮记忆组装与分层检索的观测统计（只读副本；评测侧消费，不影响应答行为）
-// 定位层口径与回灌实现一致：λ₁ 命中（含未回灌的命中）/ λ₂ 兜底 / 无命中；
-// D1 / D2 实验臂无分层检索，恒为 none
+// 定位层口径与回灌实现一致：λ₁ 命中（含未回灌的命中）/ λ₂ 兜底 / 无命中
 type MemoryTurnStats struct {
-	// 记忆方法规范名（ours / d1-last-n / d2-flat-summary）
+	// 记忆方法规范名（ours）
 	Method string
 	// 本轮定位命中层：lambda1 / lambda2 / none
 	LocateLayer string
@@ -259,14 +258,12 @@ func (t *TowerResponder) SetBaselineMaxToolRounds(n int) {
 }
 
 // 配置记忆组装方法（agent.memory.method）：解析失败报错，由装配层启动拦截
-// lastN 为 D1 保留条数（非正走默认）；ours / D2 不读
-func (t *TowerResponder) SetMemoryMethod(method string, lastN int) error {
+func (t *TowerResponder) SetMemoryMethod(method string) error {
 	m, err := ParseMemoryMethod(method)
 	if err != nil {
 		return err
 	}
 	t.memoryMethod = m
-	t.memoryOpts.lastN = lastN
 	return nil
 }
 
@@ -375,21 +372,11 @@ func (t *TowerResponder) respond(ctx context.Context, in session.RespondInput, e
 	// 只回灌带引用条目（裁决：内存代价小），编号计入轮末 Discard
 	t.rehydrateSpooledEvidence(records, &putEvidenceIDs)
 
-	// 记忆组装按方法分派：ours = tier-aware（R 卡片锁定常驻 + W 窗口 + C 压缩）
-	// D1 / D2 为纯记忆策略实验臂——无卡片无回灌（对照口径：回灌与卡片归 ours 组件）
+	// 记忆组装：ours = tier-aware（R 卡片锁定常驻 + W 窗口 + C 压缩）
 	var view towerContextView
 	var priorRuns []towerPriorRunDetail
 	var rehydrated []rehydratedMsg
-	switch t.memoryMethod {
-	case MemoryMethodD1LastN:
-		view = assembleLastN(in.History, t.memoryOpts.lastN)
-	case MemoryMethodD2FlatSummary:
-		v, asmErr := assembleFlatSummary(ctx, t.client, in.History, 0)
-		if asmErr != nil {
-			return session.RespondOutput{}, fmt.Errorf("tower memory assemble: %w", asmErr)
-		}
-		view = v
-	default:
+	{
 		v, cards, asmErr := assembleTieredView(ctx, t.client, in.History, records, t.memoryOpts)
 		if asmErr != nil {
 			return session.RespondOutput{}, fmt.Errorf("tower memory assemble: %w", asmErr)

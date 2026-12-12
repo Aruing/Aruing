@@ -31,7 +31,7 @@ func TestTowerRespondMemoryDispatch(t *testing.T) {
 	// 30 轮长历史 + 追问旧诊断编号：ours 会压缩并触发回灌与卡片
 	history := longHistory(30, map[int]string{2: "e_2"})
 
-	newTower := func(t *testing.T, method string, lastN int, capture *string) *TowerResponder {
+	newTower := func(t *testing.T, method string, capture *string) *TowerResponder {
 		client := newMockLLMClient(t, func(w http.ResponseWriter, r *http.Request) {
 			if isTowerReplyRequest(t, r) {
 				writeChatCompletion(w, "好的")
@@ -55,42 +55,17 @@ func TestTowerRespondMemoryDispatch(t *testing.T) {
 		if err != nil {
 			t.Fatalf("new tower: %v", err)
 		}
-		if err := tower.SetMemoryMethod(method, lastN); err != nil {
-			t.Fatalf("set method: %v", err)
+		if method != "" {
+			if err := tower.SetMemoryMethod(method); err != nil {
+				t.Fatalf("set method: %v", err)
+			}
 		}
 		return tower
 	}
 
-	t.Run("d1 baseline no cards no rehydrate", func(t *testing.T) {
-		var payload string
-		tower := newTower(t, "d1-last-n", 4, &payload)
-		if _, err := tower.Respond(ctx, session.RespondInput{
-			SessionID: "s", UserText: "run_2 那步怎么回事", History: history,
-		}); err != nil {
-			t.Fatalf("respond: %v", err)
-		}
-		var p struct {
-			History []json.RawMessage `json:"history"`
-			Priors  []json.RawMessage `json:"prior_run_details"`
-			Rehy    json.RawMessage   `json:"rehydrated_messages"`
-		}
-		if err := json.Unmarshal([]byte(payload), &p); err != nil {
-			t.Fatalf("payload: %v", err)
-		}
-		if len(p.History) != 4 {
-			t.Fatalf("D1 window = last_n msgs, got %d", len(p.History))
-		}
-		if len(p.Priors) != 0 {
-			t.Fatalf("D1 must not inject cards: %s", payload)
-		}
-		if strings.TrimSpace(string(p.Rehy)) != "" && string(p.Rehy) != "null" {
-			t.Fatalf("D1 must not rehydrate: %s", payload)
-		}
-	})
-
 	t.Run("ours default injects cards", func(t *testing.T) {
 		var payload string
-		tower := newTower(t, "", 0, &payload)
+		tower := newTower(t, "", &payload)
 		if _, err := tower.Respond(ctx, session.RespondInput{
 			SessionID: "s", UserText: "上次诊断结论是什么", History: history,
 		}); err != nil {
@@ -103,8 +78,8 @@ func TestTowerRespondMemoryDispatch(t *testing.T) {
 
 	t.Run("unknown method rejected", func(t *testing.T) {
 		var payload string
-		tower := newTower(t, "", 0, &payload)
-		if err := tower.SetMemoryMethod("magic", 0); err == nil {
+		tower := newTower(t, "", &payload)
+		if err := tower.SetMemoryMethod("magic"); err == nil {
 			t.Fatal("unknown method must error")
 		}
 	})
@@ -203,17 +178,6 @@ func TestTowerMemoryStats(t *testing.T) {
 		stats := ask(t, newTower(t, replyHandler), "现在集群状态怎么样")
 		if stats.LocateLayer != "none" || stats.Lambda2Called || stats.RehydratedMsgs+stats.RehydratedEvidence != 0 {
 			t.Fatalf("none stats wrong: %+v", stats)
-		}
-	})
-
-	t.Run("d1 arm stays none", func(t *testing.T) {
-		tower := newTower(t, replyHandler)
-		if err := tower.SetMemoryMethod("d1-last-n", 5); err != nil {
-			t.Fatalf("set method: %v", err)
-		}
-		stats := ask(t, tower, "e_ev2 当时的完整输出是什么")
-		if stats.Method != "d1-last-n" || stats.LocateLayer != "none" {
-			t.Fatalf("d1 stats wrong: %+v", stats)
 		}
 	})
 }

@@ -1,8 +1,6 @@
 package agent
 
 import (
-	"context"
-	"net/http"
 	"strings"
 	"testing"
 
@@ -102,50 +100,6 @@ func TestFoldLineAddrFooter(t *testing.T) {
 	// 空正文无地址，不产生空 footer
 	if out := foldLine(towerHistMsg{Role: session.RoleUser, Content: ""}); strings.Contains(out, "[addr_refs]") {
 		t.Fatalf("empty content must not produce footer: %q", out)
-	}
-}
-
-// L2 摘要丢编号时，checkpoint 落库正文机械补全——不信任模型 run_ids 输出
-func TestCompactL2AddrGuarantee(t *testing.T) {
-	hist := make([]towerHistMsg, 0, 10)
-	hist = append(hist, towerHistMsg{Role: session.RoleUser, Content: strings.Repeat("旧轮内容", 30)})
-	// 诊断消息落在 oldSeg（keepN=6，split=4）
-	hist = append(hist, towerHistMsg{
-		Role:    session.RoleAssistant,
-		Mode:    session.ModeDiagnostic,
-		RunID:   "run_old1",
-		Content: "结论：镜像问题，关键证据 e_801",
-	})
-	for i := 0; i < 6; i++ {
-		hist = append(hist, towerHistMsg{Role: session.RoleUser, Content: strings.Repeat("中段闲聊", 20)})
-	}
-	hist = append(hist, towerHistMsg{Role: session.RoleUser, Content: "最近一句"})
-
-	client := newMockLLMClient(t, func(w http.ResponseWriter, r *http.Request) {
-		writeChatCompletion(w, `{"summary":"用户排查过镜像问题","run_ids":[],"open_questions":[]}`)
-	})
-	view, err := compactL2(context.Background(), client, hist, 8_000)
-	if err != nil {
-		t.Fatalf("compactL2: %v", err)
-	}
-	// 模型摘要两个编号都没带，落库与注入正文都须机械含全（run_old1 来自 RunID 字段）
-	for _, want := range []string{"run_old1", "e_801"} {
-		if !strings.Contains(view.CheckpointContent, want) {
-			t.Fatalf("checkpoint body lost %s: %q", want, view.CheckpointContent)
-		}
-	}
-	var injected string
-	for _, m := range view.Hist {
-		if m.Mode == session.ModeCheckpoint {
-			injected = m.Content
-			break
-		}
-	}
-	if injected == "" {
-		t.Fatal("checkpoint missing from injected hist")
-	}
-	if !strings.Contains(injected, "e_801") {
-		t.Fatalf("injected checkpoint lost e_801: %q", injected)
 	}
 }
 

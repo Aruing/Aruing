@@ -28,7 +28,7 @@ type BenchMatrix struct {
 	Positions []int `yaml:"positions"`
 	// 随机种子；每个种子生成一张独立表实例
 	Seeds []int64 `yaml:"seeds"`
-	// 方法臂名：fast / greedy / greedy-knapsack / full / head-tail / uniform / random / simplestat / map-reduce
+	// 方法臂名：fast / greedy / greedy-knapsack / full / head-tail / uniform / random / map-reduce
 	Methods []string `yaml:"methods"`
 	// 根因 fleet 密度（每 100 行故障载体数）；0 = 唯一根因行（历史矩阵口径），
 	// >0 启用 rich-value fleet 模式（论域挤兑形态，见 tablegen 头注释）
@@ -43,14 +43,14 @@ func DefaultBenchMatrix() BenchMatrix {
 		Budgets:   []int{512, 1024, 2048, 4096},
 		Positions: []int{5, 25, 50, 75, 95},
 		Seeds:     []int64{1, 2, 3, 4, 5},
-		Methods:   []string{"fast", "greedy", "greedy-knapsack", "full", "head-tail", "uniform", "random", "simplestat", "map-reduce"},
+		Methods:   []string{"fast", "greedy", "greedy-knapsack", "full", "head-tail", "uniform", "random", "map-reduce"},
 	}
 }
 
 // 机械臂名集合；llm-rerank 不在 bench——它需要装配 LLM 重排器，属产品路径实验
 var benchMethods = map[string]bool{
 	"fast": true, "greedy": true, "greedy-knapsack": true, "full": true,
-	"head-tail": true, "uniform": true, "random": true, "simplestat": true, "map-reduce": true,
+	"head-tail": true, "uniform": true, "random": true, "map-reduce": true,
 }
 
 // Validate 校验矩阵：各维非空、数值合法、方法臂受支持
@@ -79,7 +79,7 @@ func (m BenchMatrix) Validate() error {
 			return fmt.Errorf("bench matrix: llm-rerank is not a mechanical arm (requires LLM reranker; use the product path)")
 		}
 		if !benchMethods[name] {
-			return fmt.Errorf("bench matrix: unknown method %q (want one of fast, greedy, greedy-knapsack, full, head-tail, uniform, random, simplestat, map-reduce)", name)
+			return fmt.Errorf("bench matrix: unknown method %q (want one of fast, greedy, greedy-knapsack, full, head-tail, uniform, random, map-reduce)", name)
 		}
 	}
 	if m.RootFleetPer100 < 0 || m.RootFleetPer100 > 50 {
@@ -177,20 +177,13 @@ func RunBench(m BenchMatrix) ([]BenchResult, error) {
 	return results, nil
 }
 
-// renderArm 渲染一个方法臂：机械六方法走 summary 分发；simplestat 是 greedy + 简单统计量开关；
+// renderArm 渲染一个方法臂：机械六方法走 summary 分发；
 // random 均匀随机抽行（k 按预算/中位行长折算，无锚——消融口径：随机替换贪心选择本身）
 // 各臂渲染共用同一表实例；返回文本与观测量（判分与 CSV 同源）
 func renderArm(method string, tbl GeneratedTable, budget int, seed int64) (string, summary.RenderStats, error) {
 	switch method {
 	case "random":
 		text, stats := renderRandomArm(tbl, budget, seed)
-		return text, stats, nil
-	case "simplestat":
-		text, stats := summary.RenderWithStats("pods", tbl.Columns, tbl.Rows, false, summary.RenderOptions{
-			Method:      summary.MethodGreedy,
-			BudgetRunes: budget,
-			SimpleStat:  true,
-		})
 		return text, stats, nil
 	default:
 		m, err := summary.ParseMethod(method)

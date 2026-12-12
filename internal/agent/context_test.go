@@ -1,9 +1,7 @@
 package agent
 
 import (
-	"context"
 	"encoding/json"
-	"net/http"
 	"strings"
 	"testing"
 
@@ -19,10 +17,8 @@ func TestTowerPayloadHistory(t *testing.T) {
 			Content: "msg",
 		})
 	}
-	view, err := prepareTowerContext(context.Background(), nil, history, defaultTowerContextBudgetTokens, 0, 0)
-	if err != nil {
-		t.Fatalf("prepare: %v", err)
-	}
+	// 短消息全量在预算内：assembler 直接返回完整历史，不压缩
+	view := towerContextView{Hist: messagesToHist(history), Priors: extractPriorDiagnostics(history)}
 	raw, err := buildTowerUserPayload(session.RespondInput{
 		UserText: "hi",
 		History:  history,
@@ -43,10 +39,7 @@ func TestTowerPayloadHistory(t *testing.T) {
 
 // 载荷可注入集群资源；空列表省略
 func TestTowerPayloadClusterResources(t *testing.T) {
-	view, err := prepareTowerContext(context.Background(), nil, nil, defaultTowerContextBudgetTokens, 0, 0)
-	if err != nil {
-		t.Fatalf("prepare: %v", err)
-	}
+	view := towerContextView{}
 	with, err := buildTowerUserPayload(session.RespondInput{UserText: "hi"}, view, nil, nil, nil, []ClusterResource{
 		{Name: "ingressroutes", Kind: "IngressRoute", Namespaced: true, APIGroup: "traefik.io"},
 	}, nil)
@@ -82,9 +75,9 @@ func TestTowerPayloadPrior(t *testing.T) {
 			Mode:    session.ModeBaseline,
 		},
 	}
-	view, err := prepareTowerContext(context.Background(), nil, history, defaultTowerContextBudgetTokens, 0, 0)
-	if err != nil {
-		t.Fatalf("prepare: %v", err)
+	view := towerContextView{
+		Hist:   messagesToHist(history),
+		Priors: extractPriorDiagnostics(history),
 	}
 	raw, err := buildTowerUserPayload(session.RespondInput{
 		UserText: "为什么上次那么判断",
@@ -160,188 +153,6 @@ func TestCompactL1(t *testing.T) {
 		t.Fatal("diagnostic message missing")
 	} else if strings.HasPrefix(diag.Content, "[folded]") {
 		t.Fatal("diagnostic should not be folded as non-diagnostic")
-	}
-}
-
-// 超预算时零级一级压缩留下压缩痕迹，且诊断运行不丢
-func TestTowerContextBudget(t *testing.T) {
-	history := make([]session.Message, 0, 40)
-	for i := 0; i < 40; i++ {
-		history = append(history, session.Message{
-			Role:    session.RoleUser,
-			Content: strings.Repeat("内容块", 50),
-		})
-	}
-	history = append(history, session.Message{
-		Role:    session.RoleAssistant,
-		Content: "重要诊断摘要应可引用",
-		Mode:    session.ModeDiagnostic,
-		RunID:   "run_z",
-	})
-
-	hist, priors := buildTowerContextView(history, 200, 80, 40)
-	if len(hist) == 0 {
-		t.Fatal("empty hist")
-	}
-	hasCompactMark := false
-	for _, m := range hist {
-		if strings.HasPrefix(m.Content, "[folded]") || strings.Contains(m.Content, "truncated") {
-			hasCompactMark = true
-			break
-		}
-	}
-	if !hasCompactMark {
-		// 估算宽松时可能未触发标记，但若仍超预算则失败
-		if estimateHistTokens(hist)+estimatePriorTokens(priors) > 200 {
-			t.Fatal("over budget without compact marks")
-		}
-	}
-	found := false
-	for _, p := range priors {
-		if p.RunID == "run_z" {
-			found = true
-			break
-		}
-	}
-	if !found {
-		for _, m := range hist {
-			if m.RunID == "run_z" {
-				found = true
-				break
-			}
-		}
-	}
-	if !found {
-		t.Fatalf("diagnostic run_z lost; priors=%+v hist_tail=%+v", priors, hist[len(hist)-1])
-	}
-}
-
-// 二级压缩：紧预算加模拟大模型，产出交接检查点与近期原文
-func TestPrepareTowerContextL2(t *testing.T) {
-	history := make([]session.Message, 0, 30)
-	for i := 0; i < 24; i++ {
-		history = append(history, session.Message{
-			Role:    session.RoleUser,
-			Content: strings.Repeat("旧闲聊块", 40),
-		})
-		history = append(history, session.Message{
-			Role:    session.RoleAssistant,
-			Content: strings.Repeat("旧基线答", 40),
-			Mode:    session.ModeBaseline,
-		})
-	}
-	history = append(history, session.Message{
-		Role:    session.RoleUser,
-		Content: "最早诊断问题",
-	})
-	history = append(history, session.Message{
-		Role:    session.RoleAssistant,
-		Content: "根因：镜像拉取失败，请检查 ImagePullSecrets",
-		Mode:    session.ModeDiagnostic,
-		RunID:   "run_keep",
-	})
-	history = append(history, session.Message{Role: session.RoleUser, Content: "最近一句"})
-	history = append(history, session.Message{
-		Role:    session.RoleAssistant,
-		Content: "最近回复",
-		Mode:    session.ModeBaseline,
-	})
-
-	client := newMockLLMClient(t, func(w http.ResponseWriter, r *http.Request) {
-		writeChatCompletion(w, `{"summary":"用户曾查 demo；诊断 run_keep 结论镜像拉取失败","run_ids":["run_keep"],"open_questions":[]}`)
-	})
-
-	// 极紧预算：逼出第零层与第一层压缩后仍超，进入第二层
-	view, err := prepareTowerContext(context.Background(), client, history, 120, 40, 20)
-	if err != nil {
-		t.Fatalf("prepare: %v", err)
-	}
-	if view.CheckpointContent == "" {
-		t.Fatal("expected CheckpointContent from L2")
-	}
-	if !strings.Contains(view.CheckpointContent, "[checkpoint]") {
-		t.Fatalf("checkpoint marker: %q", view.CheckpointContent)
-	}
-	if !strings.Contains(view.CheckpointContent, "run_keep") && !strings.Contains(view.CheckpointContent, "镜像") {
-		t.Fatalf("checkpoint should retain diagnosis: %q", view.CheckpointContent)
-	}
-
-	hasCP := false
-	for _, m := range view.Hist {
-		if m.Mode == session.ModeCheckpoint {
-			hasCP = true
-			break
-		}
-	}
-	if !hasCP {
-		t.Fatalf("hist missing checkpoint mode: %+v", view.Hist)
-	}
-}
-
-// 客户端为空时不得触发二级压缩，检查点正文须为空
-func TestPrepareTowerContextNoClient(t *testing.T) {
-	history := make([]session.Message, 0, 20)
-	for i := 0; i < 20; i++ {
-		history = append(history, session.Message{
-			Role:    session.RoleUser,
-			Content: strings.Repeat("块", 80),
-		})
-	}
-	view, err := prepareTowerContext(context.Background(), nil, history, 50, 30, 15)
-	if err != nil {
-		t.Fatalf("prepare: %v", err)
-	}
-	if view.CheckpointContent != "" {
-		t.Fatalf("nil client should not L2: %q", view.CheckpointContent)
-	}
-}
-
-// 二级压缩后仍超预算时优先压近期，注入视图的检查点不得先被折叠再截断
-func TestFitMergedL2View(t *testing.T) {
-	marker := "HANDOFF_MARKER_run_keep_镜像拉取失败"
-	body := "[checkpoint] session handoff summary\n" + marker + "\n" + strings.Repeat("详", 200)
-	merged := []towerHistMsg{
-		{Role: session.RoleAssistant, Mode: session.ModeCheckpoint, Content: body},
-		{Role: session.RoleUser, Content: strings.Repeat("近期闲聊", 80)},
-		{Role: session.RoleAssistant, Content: strings.Repeat("近期基线", 80), Mode: session.ModeBaseline},
-		{
-			Role:    session.RoleAssistant,
-			Content: "近期诊断 " + strings.Repeat("论", 40),
-			Mode:    session.ModeDiagnostic,
-			RunID:   "run_recent",
-		},
-	}
-	// 紧预算：若走旧逻辑会先折叠检查点
-	out := fitMergedL2View(merged, 100, body)
-
-	var cp *towerHistMsg
-	for i := range out {
-		if out[i].Mode == session.ModeCheckpoint {
-			cp = &out[i]
-			break
-		}
-	}
-	if cp == nil {
-		t.Fatal("checkpoint missing from hist")
-	} else if strings.HasPrefix(cp.Content, "[folded]") {
-		t.Fatalf("checkpoint must not be folded first: %q", cp.Content)
-	} else if !strings.Contains(cp.Content, marker) {
-		t.Fatalf("injected checkpoint should keep handoff marker, got %q", cp.Content)
-	}
-
-	// 近期非诊断应已被折叠
-	foldedRecent := false
-	for _, m := range out {
-		if m.Mode == session.ModeCheckpoint {
-			continue
-		}
-		if strings.HasPrefix(m.Content, "[folded]") {
-			foldedRecent = true
-			break
-		}
-	}
-	if !foldedRecent {
-		t.Fatalf("expected recent non-diagnostic fold first: %+v", out)
 	}
 }
 

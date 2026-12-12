@@ -16,7 +16,7 @@ func TestRunBenchCLI(t *testing.T) {
 budgets: [256]
 positions: [50]
 seeds: [3]
-methods: [greedy, head-tail, random, simplestat]
+methods: [greedy, head-tail, random]
 `
 	if err := os.WriteFile(matrix, []byte(yaml), 0o644); err != nil {
 		t.Fatalf("write matrix: %v", err)
@@ -31,8 +31,8 @@ methods: [greedy, head-tail, random, simplestat]
 		t.Fatalf("read csv: %v", err)
 	}
 	lines := strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
-	if len(lines) != 5 { // 1 表头 + 4 单元
-		t.Fatalf("CSV 应 5 行，got %d", len(lines))
+	if len(lines) != 4 { // 1 表头 + 3 单元
+		t.Fatalf("CSV 应 4 行，got %d", len(lines))
 	}
 	if !strings.HasPrefix(lines[0], "method,N,budget,position_bucket") {
 		t.Fatalf("表头不符：%s", lines[0])
@@ -42,7 +42,7 @@ methods: [greedy, head-tail, random, simplestat]
 	if _, err := os.Stat(snap); err != nil {
 		t.Fatalf("矩阵快照应落盘：%v", err)
 	}
-	if !strings.Contains(stderr.String(), "4 units") || !strings.Contains(stdout.String(), out) {
+	if !strings.Contains(stderr.String(), "3 units") || !strings.Contains(stdout.String(), out) {
 		t.Fatalf("摘要输出不符：stderr=%s stdout=%s", stderr.String(), stdout.String())
 	}
 }
