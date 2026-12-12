@@ -38,7 +38,7 @@ func buildTowerSystemPrompt(template string, specs []tools.ToolSpec) (string, er
 // 组装用户载荷：当前句、历史视图、先前诊断摘要与索引卡、本轮观察、工具列表、可选集群资源、可选回灌窗
 // 禁止按固定条数静默截断；历史超预算见记忆组装器；
 // 观察原始输出见预算治理；索引卡不带 raw（深细节归回灌与 evidence.read）；
-// 回灌窗仅 ours 注入（消息原文 + 证据预览条目；D1/D2 实验臂不注入）
+// 回灌窗仅 ours 注入（消息原文 + 证据预览条目）
 func buildTowerUserPayload(
 	in session.RespondInput,
 	view towerContextView,

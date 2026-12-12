@@ -206,16 +206,6 @@ type sessionStack struct {
 	tracker llm.UsageTracker
 }
 
-// 组装多轮对话会话栈：存储按数据目录分派（产品路径磁盘默认）、诊断账本与基线塔
-// 无大模型配置时硬失败
-func newSessionStack(factory *core.Factory, cfg config.Config, progress io.Writer) (*session.Service, error) {
-	st, err := newSessionStackFull(factory, cfg, progress)
-	if err != nil {
-		return nil, err
-	}
-	return st.service, nil
-}
-
 // 按数据目录分派存储实现：空 → 内存（仅测试与编程式装配），非空 → 磁盘。
 // 磁盘实现打开即建目录（0700）并扫索引；产品路径的 DataDir 由加载链填默认，永不空。
 // 挂起快照存储与 spool 留存同源分派：内存路径均返回 nil（不持久化，行为同进程内形态）

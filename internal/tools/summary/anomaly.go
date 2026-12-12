@@ -36,7 +36,7 @@ func AnomalyScores(rows [][]string, sigCols []int, hists []map[string]int) []flo
 // 方差用总体口径（除 n）：gonum VarsTo 返回样本方差（除 n−1），除数乘回 (n−1)/n 还原；
 // 排序与口径无关，数值口径供回归断言与文档对照
 func t2Scores(rows [][]string, sigCols []int, hists []map[string]int) []float64 {
-	X := EncodeOneHot(rows, sigCols, hists)
+	X := encodeOneHot(rows, sigCols, hists)
 	if X == nil {
 		return nil
 	}
@@ -105,7 +105,7 @@ func t2Scores(rows [][]string, sigCols []int, hists []map[string]int) []float64 
 
 // EncodeOneHot one-hot 编码：低基数列 sigCols 每个取值生成一列；该行该列取此值则 1 否则 0
 // 空串视为单独取值（与频次段一致）；返回 nil 表示编码失败（如所有列都无取值）
-func EncodeOneHot(rows [][]string, sigCols []int, hists []map[string]int) *mat.Dense {
+func encodeOneHot(rows [][]string, sigCols []int, hists []map[string]int) *mat.Dense {
 	// 计算总列数 D 并为每个 (col, value) 分配列索引
 	type colKey struct {
 		colIdx int

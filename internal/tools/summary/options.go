@@ -105,9 +105,6 @@ func RowRunes(row []string) int {
 	return 2 + utf8.RuneCountInString(strings.Join(row, "  "))
 }
 
-// renderedRowRunes 同口径的包内旧名；保留避免大画幅改动
-func renderedRowRunes(row []string) int { return RowRunes(row) }
-
 // MedianRowRunes 给定行集的中位渲染行长；贪心基数折算与均匀采样折算目标行数用
 // 空行集返回 0，由调用方兜底；导出供 bench 随机臂按同一口径折算基数
 func MedianRowRunes(rows [][]string) int {

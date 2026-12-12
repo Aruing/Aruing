@@ -95,7 +95,7 @@ func statsForIdxs(rows [][]string, idxs []int) RenderStats {
 		if i < 0 || i >= len(rows) {
 			continue
 		}
-		runes += renderedRowRunes(rows[i])
+		runes += RowRunes(rows[i])
 		included++
 	}
 	return RenderStats{RowsIncluded: included, InstanceRunes: runes}
@@ -132,7 +132,7 @@ func renderLLMRerank(b *strings.Builder, columns []string, rows [][]string, opts
 	used := 0
 	sel := make([]int, 0, len(valid))
 	for _, i := range valid {
-		c := renderedRowRunes(rows[i])
+		c := RowRunes(rows[i])
 		if len(sel) > 0 && used+c > budget {
 			continue
 		}
@@ -148,13 +148,6 @@ func renderLLMRerank(b *strings.Builder, columns []string, rows [][]string, opts
 		fmt.Fprintf(b, "  （已省略 %d 行；全量在 raw，可用 evidence.read 翻页读取）\n", omitted)
 	}
 	return RenderStats{RowsIncluded: len(sel), InstanceRunes: used}
-}
-
-// RenderLarge 渲染大表投影：列频次段给整体分布、异常段按 Hotelling T² 高低给出最偏离的代表行、覆盖段按分层抽样保中段可见
-// 异常段用 PCA + T²（见 anomaly.go）抓单列及多列组合异常；覆盖段保证每个非主流取值至少有 1 行代表 + 中段均匀步长补全
-// 同一物理行不重复出现在三段；T² 失败（数据不足、协方差奇异）时异常段为空，全靠覆盖段兜底
-func RenderLarge(b *strings.Builder, columns []string, rows [][]string) {
-	renderLarge(b, columns, rows)
 }
 
 // renderLarge 渲染大表投影并返回观测量（三段行数合计；同一物理行不重复出现）
@@ -184,12 +177,6 @@ func renderLarge(b *strings.Builder, columns []string, rows [][]string) RenderSt
 	fmt.Fprintf(b, "  尾 %d 行：\n", LargeTableTail)
 	WriteRows(b, RowsByIndex(rows, picks.Tail))
 	return statsForIdxs(rows, append(append(append(append([]int(nil), picks.Head...), picks.Anomaly...), picks.Cover...), picks.Tail...))
-}
-
-// 加权贪心渲染：列频次段（全貌统计）+ 代表性子集（行号升序）+ 省略标注
-// 频次段本身是「还有多少没展示」的全貌信息；子集按表序排列，模型可据此定位与 drill（#19 双结构）
-func RenderGreedy(b *strings.Builder, columns []string, rows [][]string, opts RenderOptions) {
-	renderGreedy(b, columns, rows, opts)
 }
 
 // renderGreedy 渲染加权贪心投影并返回观测量（含锚；与 GreedyPick 结果同源）
@@ -227,7 +214,7 @@ func renderHeadTail(b *strings.Builder, rows [][]string, budget int) RenderStats
 	headIdx := make([]int, 0, 8)
 	used := 0
 	for i := 0; i < n; i++ {
-		c := renderedRowRunes(rows[i])
+		c := RowRunes(rows[i])
 		if len(headIdx) > 0 && used+c > half {
 			break
 		}
@@ -240,7 +227,7 @@ func renderHeadTail(b *strings.Builder, rows [][]string, budget int) RenderStats
 		if len(headIdx) > 0 && i == headIdx[len(headIdx)-1] {
 			break
 		}
-		c := renderedRowRunes(rows[i])
+		c := RowRunes(rows[i])
 		if len(tailIdx) > 0 && used+c > budget {
 			break
 		}
@@ -276,7 +263,7 @@ func renderUniform(b *strings.Builder, rows [][]string, budget int) RenderStats 
 	idxs := make([]int, 0, target)
 	used := 0
 	for i := 0; i < n && len(idxs) < target; i += stride {
-		c := renderedRowRunes(rows[i])
+		c := RowRunes(rows[i])
 		if len(idxs) > 0 && used+c > budget {
 			break
 		}

@@ -131,7 +131,7 @@ func TestGreedyLazyNaiveEquivalence(t *testing.T) {
 			}
 			cost := make([]int, n)
 			for i, r := range rows {
-				cost[i] = renderedRowRunes(r)
+				cost[i] = RowRunes(r)
 			}
 			mkSolver := func() *greedySolver {
 				return &greedySolver{

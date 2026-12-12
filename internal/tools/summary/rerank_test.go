@@ -39,7 +39,7 @@ func TestRenderLLMRerank(t *testing.T) {
 
 	// 预算裁剪：只装得下 1 行时后续行跳过（首行保底，与其他方法的装入语义一致）
 	tiny := base
-	tiny.BudgetRunes = renderedRowRunes(rows[0])
+	tiny.BudgetRunes = RowRunes(rows[0])
 	tiny.Rerank = func([]string, [][]string, int) ([]int, error) { return []int{0, 50, 1}, nil }
 	if _, stats := RenderWithStats("pods", cols, rows, false, tiny); stats.RowsIncluded != 1 {
 		t.Fatalf("小预算应只装 1 行，got %+v", stats)

@@ -35,8 +35,8 @@ func PickLargeTableRows(columns []string, rows [][]string, hists []map[string]in
 		used[i] = struct{}{}
 	}
 
-	anomaly := PickAnomalyRows(rows, hists, headEnd, tailStart, AnomalyShowBudget, used)
-	cover := PickCoverRows(rows, hists, headEnd, tailStart, CoverShowBudget, used)
+	anomaly := pickAnomalyRows(rows, hists, headEnd, tailStart, AnomalyShowBudget, used)
+	cover := pickCoverRows(rows, hists, headEnd, tailStart, CoverShowBudget, used)
 
 	scores := anomalyScoresForRender(rows, hists)
 	return LargeTablePicks{Anomaly: anomaly, AnomalyScores: scores, Head: head, Cover: cover, Tail: tail}
@@ -56,7 +56,7 @@ func anomalyScoresForRender(rows [][]string, hists []map[string]int) []float64 {
 // PickAnomalyRows 异常段：在 [from, to) 区间内按 PCA + Hotelling T² 排序选至多 budget 行
 // 失败（数据不足、协方差奇异等见 AnomalyScores 兜底）时返回 nil
 // 选出的行立刻加入 used，避免被后续覆盖段重复挑中
-func PickAnomalyRows(rows [][]string, hists []map[string]int, from, to, budget int, used map[int]struct{}) []int {
+func pickAnomalyRows(rows [][]string, hists []map[string]int, from, to, budget int, used map[int]struct{}) []int {
 	if budget <= 0 || from >= to {
 		return nil
 	}
@@ -100,7 +100,7 @@ func PickAnomalyRows(rows [][]string, hists []map[string]int, from, to, budget i
 // PickCoverRows 覆盖段：先满足「每个区分性列的每个非主流取值至少 1 行代表」硬约束，剩余预算按中段均匀步长补
 // 区分性列 = 低基数（distinct ≤ MaxDistinctForHist）且非清一色的列（见 SignificantColumns）
 // 同一物理行不重复出现（通过 used 去重）
-func PickCoverRows(rows [][]string, hists []map[string]int, from, to, budget int, used map[int]struct{}) []int {
+func pickCoverRows(rows [][]string, hists []map[string]int, from, to, budget int, used map[int]struct{}) []int {
 	if budget <= 0 || from >= to {
 		return nil
 	}

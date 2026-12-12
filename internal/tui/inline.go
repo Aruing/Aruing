@@ -35,7 +35,7 @@ const (
 var spinnerFrames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}
 
 // 行内模式入口：readline 循环 + Turn 等待（spinner）+ 助手留痕 + 容错
-func inlineRun(ctx context.Context, svc *session.Service, sessionID, format, tuiTheme, themeFile string, lister session.SessionLister, out io.Writer, prog *TurnProgress) error {
+func inlineRun(ctx context.Context, svc *session.Service, sessionID, tuiTheme, themeFile string, lister session.SessionLister, out io.Writer, prog *TurnProgress) error {
 	st, err := loadStyles(tuiTheme, themeFile)
 	if err != nil {
 		return err
