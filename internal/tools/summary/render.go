@@ -1,3 +1,5 @@
+// EXPERIMENT ARM MARKER: C1 full / C2 head-tail / C3 uniform 渲染分支与 C4 renderLLMRerank 在本文件（fast 为产品默认）
+// 实验臂裁撤时见 code-health decisions S-3
 // 工具无关的表格投影渲染：把 columns/rows 压成模型一眼可读的紧凑摘要
 //
 // 本包只做机械投影与导航抽样，不识别资源类型、不下健康判断（#16/#19）
