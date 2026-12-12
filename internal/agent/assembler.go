@@ -37,8 +37,6 @@ type memoryOptions struct {
 	budgetTokens int
 	// W 层最近轮数；非正走默认
 	windowRounds int
-	// 卡片墙软预算（κ₂ 触发域观测；本版 κ₂ 为占位实现，仅作为接口注入点）
-	cardBudget int
 }
 
 // 解析记忆组装方法：空 = ours（产品默认）；未知值报错
@@ -70,9 +68,8 @@ func assembleTieredView(
 		opts.windowRounds = defaultWindowRounds
 	}
 
-	// R 层：索引卡先组装（锁定常驻，不参与 W/C 预算竞争）；κ₂ 接口注入点（本版原样返回）
+	// R 层：索引卡先组装（锁定常驻，不参与 W/C 预算竞争）
 	cards := buildMemoryCards(records)
-	cards = noopCardWallCompactor(cards, opts.cardBudget)
 	cardTokens := estimatePriorRunTokens(cards)
 
 	hist := messagesToHist(history)
@@ -101,7 +98,7 @@ func assembleTieredView(
 		// 无客户端路径（单测与降级）：中段退化为 L0/L1 压缩，不产 checkpoint
 		compressed := compactL1(
 			compactL0(mid, defaultMaxMessageContentTokens, defaultTruncatedPreviewTokens),
-			avail-estimateHistTokens(window), nil)
+			avail-estimateHistTokens(window))
 		merged = append(merged, compressed...)
 		merged = append(merged, window...)
 	} else {

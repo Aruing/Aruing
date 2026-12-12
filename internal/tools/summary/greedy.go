@@ -305,7 +305,7 @@ func GreedyPick(rows [][]string, hists []map[string]int, opts GreedyOptions) Gre
 	addAnchor := func(i int) {
 		used[i] = struct{}{}
 		res.Anchors = append(res.Anchors, i)
-		anchorRunes += renderedRowRunes(rows[i])
+		anchorRunes += RowRunes(rows[i])
 	}
 	for i := 0; i < headEnd; i++ {
 		addAnchor(i)
@@ -319,7 +319,7 @@ func GreedyPick(rows [][]string, hists []map[string]int, opts GreedyOptions) Gre
 	// 每行渲染成本与锚后可用预算
 	cost := make([]int, n)
 	for i, r := range rows {
-		cost[i] = renderedRowRunes(r)
+		cost[i] = RowRunes(r)
 	}
 	avail := budget - anchorRunes
 	if avail < 0 {

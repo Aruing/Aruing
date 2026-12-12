@@ -14,18 +14,10 @@ import (
 // 截断走 truncateContentPreview，C1 保证编号不随截断丢失
 const cardMaxTokens = 200
 
-// κ₂ 二级压缩接口：卡片墙超预算时降卡片密度（递归同构压缩）
-// 本版预留不实现（默认实现原样返回）；卡片墙增长到 100+ 诊断才触发，实验用不上
-type cardWallCompactor func(cards []towerPriorRunDetail, budgetTokens int) []towerPriorRunDetail
-
-// 默认 κ₂ 占位：原样返回；实现随后续版本落（接口面今天定死）
-var noopCardWallCompactor cardWallCompactor = func(cards []towerPriorRunDetail, _ int) []towerPriorRunDetail {
-	return cards
-}
-
+// 复用 prior_run_details 注入形状但 raw 一律不带；文本字段钳到 c_max（C1 保地址）
 // 组装 R 层索引卡：每条正式诊断产出 run 卡与证据卡
 // 复用 prior_run_details 注入形状但 raw 一律不带；文本字段钳到 c_max（C1 保地址）
-// 卡片无条数上限（按需取满；超墙走 κ₂ 接口，本版不触发）
+// 卡片无条数上限（按需取满；卡片墙超预算的二级压缩留待后续版本落地）
 func buildMemoryCards(records []session.DiagnosticRecord) []towerPriorRunDetail {
 	out := make([]towerPriorRunDetail, 0, len(records))
 	for _, rec := range records {
