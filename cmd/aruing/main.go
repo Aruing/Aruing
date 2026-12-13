@@ -195,7 +195,11 @@ func runRun(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return formatRunError(err)
 	}
-	defer func() { tp.Shutdown(context.Background()) }() //nolint:errcheck
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		tp.Shutdown(ctx) //nolint:errcheck
+	}()
 
 	factory := core.NewFactory()
 
@@ -385,7 +389,11 @@ func runChatWith(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return formatRunError(err)
 	}
-	defer func() { tp.Shutdown(context.Background()) }() //nolint:errcheck
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		tp.Shutdown(ctx) //nolint:errcheck
+	}()
 
 	factory := core.NewFactory()
 	// 进度协调器：编排/Tower 的 progress 行先落到这里；inline 模式绑定终端后

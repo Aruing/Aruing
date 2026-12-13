@@ -362,8 +362,8 @@ func (o *Orchestrator) Execute(ctx context.Context, run core.Run) (core.Outcome,
 
 	// OTel span：覆盖整次诊断（#15 旁路不改契约；Raw/Summary 不进 attribute）
 	question := run.Question
-	if len(question) > 200 {
-		question = question[:200]
+	if runes := []rune(question); len(runes) > 200 {
+		question = string(runes[:200])
 	}
 	ctx, span := otel.Tracer("aruing").Start(ctx, "aruing.run")
 	defer span.End()

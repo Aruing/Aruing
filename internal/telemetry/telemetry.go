@@ -21,6 +21,7 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 
 	"github.com/Aruing/Aruing/internal/config"
@@ -60,6 +61,9 @@ func New(ctx context.Context, cfg config.Telemetry) (*Provider, error) {
 	dialOpts := []grpc.DialOption{}
 	if cfg.Insecure {
 		dialOpts = append(dialOpts, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	} else {
+		// Insecure=false（默认）：显式启用 TLS，不依赖 gRPC 内部默认（默认亦为 insecure）
+		dialOpts = append(dialOpts, grpc.WithTransportCredentials(credentials.NewTLS(nil)))
 	}
 
 	exp, err := otlptracegrpc.New(ctx,
