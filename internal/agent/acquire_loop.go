@@ -24,6 +24,9 @@ import (
 	"slices"
 	"strings"
 
+	"go.opentelemetry.io/otel/attribute"
+	oteltrace "go.opentelemetry.io/otel/trace"
+
 	"github.com/Aruing/Aruing/internal/agent/acquire"
 	"github.com/Aruing/Aruing/internal/core"
 )
@@ -120,6 +123,11 @@ func (o *Orchestrator) acquireLoop(
 		}
 		started = round + 1
 
+		// OTel event：记录每轮动作决策开始（旁路观测，不参与决策；Raw/Summary 不进 attribute）
+		// 使用 event 而非子 span，避免循环内多路 continue/return 的 span.End 管理问题
+		oteltrace.SpanFromContext(ctx).AddEvent("aruing.acquire.round",
+			oteltrace.WithAttributes(attribute.Int("acquire.round", round+1)),
+		)
 		// 待答复的问用户动作：Resume 注入的最近答复按结果类别机械归类更新
 		// 零/多命中不更新（问用户无富文本兜底路径），消耗的预算不退
 		if acq.Asked != nil && len(state.Clarifications) > 0 {

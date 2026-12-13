@@ -40,7 +40,7 @@
 | 4 | 新场景 `dual-fault-priority`（双真故障分主次） | ✅ 已完成（PR #217，已合并） | 上集群复核通过：liveness 9090 错配反复 kill ✅、cache-svc selector 恒空 ✅、因果排除 ✅；judge 根因命中、引用零违规、3 轮收敛 |
 | 5 | 新场景 `pvc-unbound`（PVC 绑不上） | ✅ 已完成（PR #218，已合并） | 上集群复核通过：Pod/PVC 双 Pending ✅、`get sc` 无 `fast-ssd` ✅、Pod 事件 `unbound immediate PersistentVolumeClaims` + PVC 事件 `ProvisioningFailed` 原词定稿 signature ✅；judge 三次全绿（根因命中、引用零违规、2–3 轮收敛）、chat 验收 expect 全项命中 |
 | 6 | 新场景 `rbac-restricted`（RBAC 受限） | ✅ 已完成（PR #220，已合并） | 上集群复核通过：CreateContainerConfigError ✅、`get cm` 返 Forbidden ✅；judge 根因命中、引用零违规、3 轮收敛；chat 验收 L1 命中；kubeconfig 安全加固（mktemp+mv 原子替换）pr-agent 三轮收敛 |
-| 7 | `internal/telemetry` OTel span 旁路接入 | 🚧 设计中 | 笔记 `plan/0.1.7/telemetry/2026-12-13-otel-instrumentation.md`（draft，待审） |
+| 7 | `internal/telemetry` OTel span 旁路接入 | 🚧 进行中 | 实现完成（新包 + 配置扩展 + 三处埋点 + 4 个单测）；待 PR 合并 |
 | 8 | 文档减负 | ✅ 已完成（2026-12-10，直提 main） | 五必读文档 ≤200 行（约定 198 / handoff 93 / README 155 / architecture 143 / project-state）；读集 = 5；`快速恢复上下文.md` 改名 `handoff.md`；进度/约束唯一家保持；zh-CN README 同步；陈旧 `arui-note/` 路径引用修正 |
 | 9 | 架构对比与分析 | ✅ 已完成（#222，2026-12-07） | decisions 文档落笔记仓 `plan/0.1.7/code-health/decisions-arch-compare.md`：K-1–K-7 保留、S-1–S-4 简化、D-1–D-2 删除清单 |
 | 10 | 代码整理与重构 | ✅ 已完成（#226，2026-12-13） | 步骤 3 执行结果：死代码/未用参数 22 文件 −80/+41 行；S-3 实验臂文件顶部标记 8 个文件全齐；S-4 结论：context.go 三方职责（原语 / tier 策略 / payload）已清晰，不再拆；D-2 结论：SimpleStat 代码残留已清零，实验臂本体推迟到论文期随 B/C 系一并裁撤 |

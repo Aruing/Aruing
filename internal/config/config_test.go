@@ -475,3 +475,21 @@ storage:
 		t.Fatalf("file data dir: %q", cfg.Storage.DataDir)
 	}
 }
+
+// 文件 telemetry 段必须完整带入（漏拷防护：照 TUI/storage 前科钉住）
+func TestLoadFileCarriesTelemetrySection(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.yaml")
+	yaml := "telemetry:\n  enabled: true\n  endpoint: localhost:4317\n  service_name: test-svc\n  insecure: true\n"
+	if err := os.WriteFile(path, []byte(yaml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Telemetry.Enabled || cfg.Telemetry.Endpoint != "localhost:4317" ||
+		cfg.Telemetry.ServiceName != "test-svc" || !cfg.Telemetry.Insecure {
+		t.Fatalf("telemetry section lost: %+v", cfg.Telemetry)
+	}
+}

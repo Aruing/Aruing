@@ -47,6 +47,13 @@ func LoadFile(path string) (Config, error) {
 		Storage: Storage{
 			DataDir: strings.TrimSpace(fc.Storage.DataDir),
 		},
+		// 观测接入段整段带入
+		Telemetry: Telemetry{
+			Enabled:     fc.Telemetry.Enabled,
+			Endpoint:    strings.TrimSpace(fc.Telemetry.Endpoint),
+			ServiceName: strings.TrimSpace(fc.Telemetry.ServiceName),
+			Insecure:    fc.Telemetry.Insecure,
+		},
 		Debug: fc.Debug,
 	}, nil
 }
