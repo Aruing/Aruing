@@ -554,7 +554,7 @@ func compactRange(window []rehydratedMsg, budgetTokens int) []rehydratedMsg {
 	}
 	hist := rehydratedToHist(window)
 	hist = compactL0(hist, defaultMaxMessageContentTokens, defaultTruncatedPreviewTokens)
-	hist = compactL1(hist, budgetTokens, nil)
+	hist = compactL1(hist, budgetTokens)
 	return histToRehydrated(hist, window)
 }
 

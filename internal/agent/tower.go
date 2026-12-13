@@ -76,9 +76,9 @@ type TowerResponder struct {
 	progress io.Writer
 	// 轮内观察索引；非空时 Put 成功观察并在 Respond 返回前 Discard
 	obsIndex *tools.ObservationIndex
-	// 记忆组装方法：ours 产品默认（tier-aware）/ D1 / D2 实验臂；空值按 ours
+	// 记忆组装方法：ours 产品默认（tier-aware）；空值按 ours
 	memoryMethod MemoryMethod
-	// 记忆组装参数（D1 条数等；预算与窗口用包内默认，不进 config）
+	// 记忆组装参数：预算与窗口用包内默认，不进 config
 	memoryOpts memoryOptions
 	// 最近一轮 Respond 的记忆观测量（只读统计，探针实验记录消费；不影响行为）
 	lastMemStats MemoryTurnStats

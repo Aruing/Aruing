@@ -79,7 +79,7 @@ func runConnect(args []string, stdin io.Reader, stdout, stderr io.Writer) error 
 	reader := bufio.NewReader(stdin)
 	if interactive {
 		var err error
-		llmCfg, err = promptLLMConfig(reader, llmCfg, stdin, stdout, stderr)
+		llmCfg, err = promptLLMConfig(reader, llmCfg, stdin, stdout)
 		if err != nil {
 			return err
 		}
@@ -128,7 +128,7 @@ func runConnect(args []string, stdin io.Reader, stdout, stderr io.Writer) error 
 }
 
 // 逐项提问补全缺失的大模型三件套；已给值的项跳过不问
-func promptLLMConfig(reader *bufio.Reader, partial config.LLM, stdin io.Reader, stdout, stderr io.Writer) (config.LLM, error) {
+func promptLLMConfig(reader *bufio.Reader, partial config.LLM, stdin io.Reader, stdout io.Writer) (config.LLM, error) {
 	ask := func(label, example string) (string, error) {
 		fmt.Fprintf(stdout, "%s (e.g. %s): ", label, example)
 		line, err := reader.ReadString('\n')

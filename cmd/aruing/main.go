@@ -418,7 +418,7 @@ func runChatWith(args []string, stdout, stderr io.Writer) error {
 	if l, ok := stack.store.(session.SessionLister); ok {
 		lister = l
 	}
-	return tui.Run(ctx, svc, sessionID, formatVal, stdout, cfg.TUI, progress, lister)
+	return tui.Run(ctx, svc, sessionID, stdout, cfg.TUI, progress, lister)
 }
 
 // 退出前关闭磁盘存储句柄（P2-3 生命周期收口）；内存实现无 Close 不受影响，

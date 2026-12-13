@@ -27,21 +27,22 @@ const inputHeight = 3
 // inline 绑定后进度行与 spinner 同屏重绘；app 不绑定（透传 fallback 维持 stderr 现状）。
 // prog 为 nil 时内部建丢弃协调器（测试/非交互调用方便利，不影响分发行为）。
 // lister 为会话发现能力（运行时命令用），可空：缺能力时 /sessions、/session 报不可用
-func Run(ctx context.Context, svc *session.Service, sessionID, format string, out io.Writer, tuiCfg config.TUI, prog *TurnProgress, lister session.SessionLister) error {
+func Run(ctx context.Context, svc *session.Service, sessionID string, out io.Writer, tuiCfg config.TUI, prog *TurnProgress, lister session.SessionLister) error {
 	if prog == nil {
 		prog = NewTurnProgress(io.Discard)
 	}
 	if tuiCfg.Mode == "app" {
-		return appRun(ctx, svc, sessionID, format, out, tuiCfg, lister)
+		return appRun(ctx, svc, sessionID, tuiCfg, lister)
 	}
-	return inlineRun(ctx, svc, sessionID, format, tuiCfg.Theme, tuiCfg.ThemeFile, lister, out, prog)
+	return inlineRun(ctx, svc, sessionID, tuiCfg.Theme, tuiCfg.ThemeFile, lister, out, prog)
 }
 
 // app 模式入口（bubbletea 全屏）：config.TUI.Mode=="app" 或 --ui app 时经 Run 调入。
+// 渲染直写真终端（os.Stdout）并接管 alt-screen；inline 的 out 在此不适用。
 // 显式绑 os.Stdin：bubbletea 默认开 /dev/tty，在无控制终端的环境（IDE 内嵌终端/
 // 脚本拉起/管道）会报晦涩的 "could not open a new TTY"；绑 stdin 后行为与
 // inline 模式一致，stdin 非 tty 时 bubbletea 自己会给出可读错误。
-func appRun(ctx context.Context, svc *session.Service, sessionID, format string, out io.Writer, tuiCfg config.TUI, lister session.SessionLister) error {
+func appRun(ctx context.Context, svc *session.Service, sessionID string, tuiCfg config.TUI, lister session.SessionLister) error {
 	// 与 inline 同款防护：交互引擎需真实终端，非 tty 快速失败给人话
 	if !term.IsTerminal(int(os.Stdin.Fd())) {
 		return fmt.Errorf("app UI requires a terminal (for non-interactive use: aruing chat \"question\")")
@@ -50,7 +51,7 @@ func appRun(ctx context.Context, svc *session.Service, sessionID, format string,
 	defer cancel()
 	// 全屏模式渲染直写真终端（os.Stdout）并接管 alt-screen：传入的 out 可能是
 	// 缓冲/管道（CLI 测试注入），在非 tty 输出上 bubbletea 渲染不生效会表现为卡死
-	m, err := newModel(ctx, svc, sessionID, format, tuiCfg.Theme, tuiCfg.ThemeFile, lister)
+	m, err := newModel(ctx, svc, sessionID, tuiCfg.Theme, tuiCfg.ThemeFile, lister)
 	if err != nil {
 		return err
 	}
@@ -62,7 +63,7 @@ func appRun(ctx context.Context, svc *session.Service, sessionID, format string,
 }
 
 // 构造初始 Model：textarea 输入、viewport 历史、spinner 等待指示；按主题加载样式色表
-func newModel(ctx context.Context, svc *session.Service, sessionID, format, tuiTheme, themeFile string, lister session.SessionLister) (Model, error) {
+func newModel(ctx context.Context, svc *session.Service, sessionID, tuiTheme, themeFile string, lister session.SessionLister) (Model, error) {
 	st, err := loadStyles(tuiTheme, themeFile)
 	if err != nil {
 		return Model{}, err
