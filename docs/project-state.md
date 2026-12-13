@@ -1,6 +1,6 @@
 # 项目当前状态
 
-> 最后更新：2026-12-12（`0.1.7` code-health 步骤 3 完成——死代码清除 + 未用参数移除 + S-3 实验臂文件顶部标记全齐 + S-4/D-2 结论确认）
+> 最后更新：2026-12-13（`0.1.7` code-health 步骤 3 #226 合入 main，`code-health` 功能全部完成）
 
 ## 当前阶段
 
@@ -10,11 +10,11 @@
 | --- | --- | --- |
 | 场景加固（`scenario-hardening`） | ✅ 已完成（#221 合入 main 2026-12-04） | 4 个新场景（间歇崩溃环 / 双真故障分主次 / PVC 绑不上 / RBAC 受限）+ 16 场景六维难度理论值回填；`scenario.yaml` 只存原子事实，分数由 `DeriveDifficulty` 机械派生 |
 | 观测接入（`telemetry`） | 未开始 | OTel span 旁路 + Arize Phoenix 自托管后端 + 理论 / 实际对比报告；默认关、`Raw` 不外传、`RunLedger` 仍是唯一权威源 |
-| 代码健康（`code-health`） | 🚧 进行中（步骤 1/2/3 merged） | 架构对比（vs pi/codex）+ 文档减负（读集精简）+ 代码整理（死代码清除、解耦重构）；步骤 1（占位包删除 + 文件拆分 + 实验臂标记，#222）、步骤 2（五必读文档 ≤200 行 + handoff 改名 + zh-CN 同步）已合入；步骤 3（死代码清除 + 未用参数 + S-3 标记 + S-4/D-2 结论，`code-health/cleanup-sweep`）合入待 PR |
+| 代码健康（`code-health`） | ✅ 已完成（#222 / #226 合入 main） | 架构对比（vs pi/codex）+ 文档减负（读集精简）+ 代码整理（死代码清除、解耦重构）；步骤 1（#222）、步骤 2（文档减负）、步骤 3（死代码清除 + 未用参数 + S-3 标记 + S-4/D-2 结论，#226）全部合入 |
 
 版本级完成标志（详表在笔记 `plan/0.1.7/0.1.7.md`）：4 个新场景五件套 + 16 场景难度回填 + 8 场景实际值采集 + 对比表一条命令产出 + `make check` 与 `make smoke-all`（16 场景）全绿。
 
-版本级完成标志状态：场景加固全部 merged ✅（#221，场景库 16/16，六维难度回填全库 ✅）；`make check` 与 `make smoke-all`（16 场景）待验证（telemetry / code-health 未开始）。
+版本级完成标志状态：场景加固全部 merged ✅（#221，场景库 16/16，六维难度回填全库 ✅）；code-health 全部 merged ✅（#222 / #226）；`make check` 与 `make smoke-all`（16 场景）待验证（telemetry 未开始）。
 
 ## 版本履历
 
@@ -43,13 +43,13 @@
 | 7 | `internal/telemetry` OTel 接入与对比报告 | 未开始 | 笔记 `plan/0.1.7/telemetry/`（步骤待立项） |
 | 8 | 文档减负 | ✅ 已完成（2026-12-10，直提 main） | 五必读文档 ≤200 行（约定 198 / handoff 93 / README 155 / architecture 143 / project-state）；读集 = 5；`快速恢复上下文.md` 改名 `handoff.md`；进度/约束唯一家保持；zh-CN README 同步；陈旧 `arui-note/` 路径引用修正 |
 | 9 | 架构对比与分析 | ✅ 已完成（#222，2026-12-07） | decisions 文档落笔记仓 `plan/0.1.7/code-health/decisions-arch-compare.md`：K-1–K-7 保留、S-1–S-4 简化、D-1–D-2 删除清单 |
-| 10 | 代码整理与重构 | 🚧 进行中（`code-health/cleanup-sweep`，PR 待开） | 步骤 3 执行结果：死代码/未用参数 22 文件 −80/+41 行；S-3 实验臂文件顶部标记 8 个文件全齐；S-4 结论：context.go 三方职责（原语 / tier 策略 / payload）已清晰，不再拆；D-2 结论：SimpleStat 代码残留已清零，实验臂本体推迟到论文期随 B/C 系一并裁撤 |
+| 10 | 代码整理与重构 | ✅ 已完成（#226，2026-12-13） | 步骤 3 执行结果：死代码/未用参数 22 文件 −80/+41 行；S-3 实验臂文件顶部标记 8 个文件全齐；S-4 结论：context.go 三方职责（原语 / tier 策略 / payload）已清晰，不再拆；D-2 结论：SimpleStat 代码残留已清零，实验臂本体推迟到论文期随 B/C 系一并裁撤 |
 
 产品路径（`run`/`chat`）须 LLM 齐全；单元测试用 `agenttest`/`toolstest` 假实现，不依赖 CLI 假闭环。
 
 ## 下一步
 
-**下一项**：`code-health` 步骤 3 PR 合并后，0.1.7 剩余完成标志——①telemetry（工单 #7，`plan/0.1.7/telemetry/` 步骤待立项）；②8 场景实际值采集；③`make check` + `make smoke-all`（16 场景）全绿。三项全绿即可打 tag 收口。
+**下一项**：0.1.7 剩余完成标志——①telemetry（工单 #7，`plan/0.1.7/telemetry/` 步骤待立项）；②8 场景实际值采集；③`make check` + `make smoke-all`（16 场景）全绿。三项全绿即可打 tag 收口。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 
