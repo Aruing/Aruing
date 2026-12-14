@@ -54,6 +54,7 @@ Commands:
   scenarios        List kind scenarios with their difficulty theory scores
   judge            Score eval records against scenario ground truth
   bench            Run the mechanical projection benchmark (no LLM, no cluster)
+  compare          Compare theory difficulty vs bench actual values (no LLM, no cluster)
   probe            Drive one scripted long session with tail probes (experiment rig)
 
 Configuration (file then env, env wins):
@@ -115,6 +116,8 @@ func dispatch(args []string, stdout, stderr io.Writer) error {
 		return runJudge(args[1:], stdout, stderr)
 	case "bench":
 		return runBench(args[1:], stdout, stderr)
+	case "compare":
+		return runCompare(args[1:], stdout, stderr)
 	case "probe":
 		return runProbe(args[1:], stdout, stderr)
 	default:

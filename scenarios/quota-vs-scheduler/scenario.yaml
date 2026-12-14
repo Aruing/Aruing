@@ -26,3 +26,4 @@ ground_truth:
   namespace: billing
   fault_type: quota-exhausted-create-rejected
   fault_signature: [quota, 配额, 准入, admission, FailedCreate, exceeded]
+decoy_resources: [ledger-api]

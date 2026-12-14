@@ -28,3 +28,4 @@ ground_truth:
   namespace: shop
   fault_type: rollout-readiness-port-mismatch
   fault_signature: [8081, 8080, readiness, probe, 就绪探针, 探针, 健康检查, 自检]
+decoy_resources: [hpa]

@@ -27,3 +27,4 @@ ground_truth:
   namespace: demo
   fault_type: config-drift-wrong-db-host
   fault_signature: [DB_HOST, app-config]
+decoy_resources: [orders-api-canary, payments-db]

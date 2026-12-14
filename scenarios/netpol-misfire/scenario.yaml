@@ -32,3 +32,4 @@ ground_truth:
   namespace: core
   fault_type: ingress-selector-label-mismatch
   fault_signature: [frontend-web, 不匹配, 拼错, 写错, mismatch, typo]
+decoy_resources: [deny-all]

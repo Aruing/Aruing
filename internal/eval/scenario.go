@@ -129,6 +129,8 @@ type ScenarioSpec struct {
 	GroundTruth GroundTruth `yaml:"ground_truth"`
 	// 难度原子事实；缺段时为 nil，表示尚未标注
 	Difficulty *Difficulty `yaml:"difficulty"`
+	// 诱饵资源名列表（可选）；对比报告用，机械统计工具命令里出现次数；不影响难度派生
+	DecoyResources []string `yaml:"decoy_resources,omitempty"`
 }
 
 // 读入场景文件原始字节，统一包装读取错误
