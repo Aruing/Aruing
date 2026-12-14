@@ -1,6 +1,6 @@
 # 项目当前状态
 
-> 最后更新：2026-12-14（`0.1.7` telemetry #227 合入 main）
+> 最后更新：2026-12-14（8 场景 bench 采集完成；shared-config-drift 记为已知边界）
 
 ## 当前阶段
 
@@ -14,7 +14,7 @@
 
 版本级完成标志（详表在笔记 `plan/0.1.7/0.1.7.md`）：4 个新场景五件套 + 16 场景难度回填 + 8 场景实际值采集 + 对比表一条命令产出 + `make check` 与 `make smoke-all`（16 场景）全绿。
 
-版本级完成标志状态：场景加固全部 merged ✅（#221，场景库 16/16，六维难度回填全库 ✅）；code-health 全部 merged ✅（#222 / #226）；telemetry span 旁路 merged ✅（#227）；`make check` 与 `make smoke-all`（16 场景）待验证。
+版本级完成标志状态：场景加固全部 merged ✅（#221，场景库 16/16，六维难度回填全库 ✅）；code-health 全部 merged ✅（#222 / #226）；telemetry span 旁路 merged ✅（#227）；8 场景实际值采集 ✅（7/8 根因命中，shared-config-drift K=3/K=5 均 miss → 已知边界，见 scenario.yaml 注释）；`make check` 与 `make smoke-all`（16 场景）待验证。
 
 ## 版本履历
 
@@ -49,7 +49,7 @@
 
 ## 下一步
 
-**下一项**：0.1.7 剩余完成标志——①8 场景实际值采集；②`make check` + `make smoke-all`（16 场景）全绿。两项全绿即可打 tag 收口。
+**下一项**：0.1.7 剩余完成标志——①对比表一条命令产出（telemetry 步骤 2，设计稿在笔记仓 `plan/0.1.7/telemetry/2026-12-14-comparison-report.md` 待维护者审）；②`make check` + `make smoke-all`（16 场景）全绿。两项全绿即可打 tag 收口（8 场景实际值采集已完成：7/8 根因命中，shared-config-drift 为已知边界不阻塞）。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 

@@ -18,7 +18,7 @@ difficulty:
   output_scale: plain
   capability_restricted: false
   layers: 2
-  session_rounds: 2
+  session_rounds: 2  # 理论值；实测 K=3/K=5 均 miss（agent 见 envFrom→app-config 未跟进 get cm，3 轮 supported 退出）——已知边界，0.1.8 跟进
   info_gap: false
 # 场景真值四元组：判分器（aruing judge）机械判分的依据；资源名与 manifests 实名一致
 ground_truth:
