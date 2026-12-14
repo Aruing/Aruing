@@ -130,6 +130,27 @@ make lab-down NAME=crashloop-bad-image
 
 完整参考：[`aruing.example.yaml`](aruing.example.yaml)（含注释：llm / tools / tui / debug）。环境变量兜底：[`.env.example`](.env.example)，配 `make run-llm` / `make print-env`（Make source `.env`；二进制本身不解析该文件）。
 
+### 可观测性（可选）
+
+Tracing 默认**关闭**——无网络调用、无性能开销。在配置文件中加入 `telemetry` 段即可启用，向任意 OTLP gRPC 后端导出 span：
+
+```yaml
+telemetry:
+  enabled: true
+  endpoint: localhost:4317   # OTLP gRPC 端点
+  insecure: true             # 本地后端不需要 TLS
+  service_name: aruing       # 可选；这是默认值
+```
+
+本地查看推荐 [Arize Phoenix](https://github.com/Arize-ai/phoenix)，开箱即用：
+
+```bash
+pip install arize-phoenix
+phoenix serve   # OTLP 接收端监听 :4317，Web UI 在 :6006
+```
+
+任何兼容 OTLP gRPC 的后端均可接入（Jaeger、Grafana Tempo、Honeycomb 等）。`Evidence.Raw` 与 `Evidence.Summary` 不会被导出。
+
 ## 约束（摘要）
 
 - 线索未经集群真实确认不得成为 `Target`；模型输出 ≠ Evidence；Verdict 必须引用 Evidence

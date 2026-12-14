@@ -130,6 +130,27 @@ Sixteen scenarios ship today: `crashloop-bad-image`, `svc-wrong-selector`, `same
 
 Full reference: [`aruing.example.yaml`](aruing.example.yaml) (annotated: llm / tools / tui / debug). Env fallback: [`.env.example`](.env.example) with `make run-llm` / `make print-env` (Make sources `.env`; the binary itself does not parse it).
 
+### Observability (optional)
+
+Tracing is **off by default** — no network calls, no performance impact. To export OpenTelemetry spans to any OTLP gRPC backend, add a `telemetry` block to your config:
+
+```yaml
+telemetry:
+  enabled: true
+  endpoint: localhost:4317   # OTLP gRPC endpoint
+  insecure: true             # skip TLS for local backends
+  service_name: aruing       # optional; this is the default
+```
+
+For local inspection, [Arize Phoenix](https://github.com/Arize-ai/phoenix) works out of the box:
+
+```bash
+pip install arize-phoenix
+phoenix serve   # OTLP receiver on :4317, UI on :6006
+```
+
+Any OTLP gRPC-compatible backend works (Jaeger, Grafana Tempo, Honeycomb, …). `Evidence.Raw` and `Evidence.Summary` are never exported.
+
 ## Constraints (short)
 
 - Clues are not Targets until confirmed in the real cluster; model output ≠ Evidence; Verdicts must cite Evidence
