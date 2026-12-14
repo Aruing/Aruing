@@ -9,12 +9,12 @@
 | 功能 | 状态 | 摘要 |
 | --- | --- | --- |
 | 场景加固（`scenario-hardening`） | ✅ 已完成（#221 合入 main 2026-12-04） | 4 个新场景（间歇崩溃环 / 双真故障分主次 / PVC 绑不上 / RBAC 受限）+ 16 场景六维难度理论值回填；`scenario.yaml` 只存原子事实，分数由 `DeriveDifficulty` 机械派生 |
-| 观测接入（`telemetry`） | 未开始 | OTel span 旁路 + Arize Phoenix 自托管后端 + 理论 / 实际对比报告；默认关、`Raw` 不外传、`RunLedger` 仍是唯一权威源 |
+| 观测接入（`telemetry`） | ✅ 已完成（#227 合入 main 2026-12-14） | OTel span 旁路（默认关、`Raw` 不外传、`RunLedger` 仍是唯一权威源）；Phoenix 后端接入与理论 / 实际对比报告属后续实验工作 |
 | 代码健康（`code-health`） | ✅ 已完成（#222 / #226 合入 main） | 架构对比（vs pi/codex）+ 文档减负（读集精简）+ 代码整理（死代码清除、解耦重构）；步骤 1（#222）、步骤 2（文档减负）、步骤 3（死代码清除 + 未用参数 + S-3 标记 + S-4/D-2 结论，#226）全部合入 |
 
 版本级完成标志（详表在笔记 `plan/0.1.7/0.1.7.md`）：4 个新场景五件套 + 16 场景难度回填 + 8 场景实际值采集 + 对比表一条命令产出 + `make check` 与 `make smoke-all`（16 场景）全绿。
 
-版本级完成标志状态：场景加固全部 merged ✅（#221，场景库 16/16，六维难度回填全库 ✅）；code-health 全部 merged ✅（#222 / #226）；`make check` 与 `make smoke-all`（16 场景）待验证（telemetry 未开始）。
+版本级完成标志状态：场景加固全部 merged ✅（#221，场景库 16/16，六维难度回填全库 ✅）；code-health 全部 merged ✅（#222 / #226）；telemetry span 旁路 merged ✅（#227）；`make check` 与 `make smoke-all`（16 场景）待验证。
 
 ## 版本履历
 
@@ -49,7 +49,7 @@
 
 ## 下一步
 
-**下一项**：0.1.7 剩余完成标志——①telemetry（工单 #7，`plan/0.1.7/telemetry/` 步骤待立项）；②8 场景实际值采集；③`make check` + `make smoke-all`（16 场景）全绿。三项全绿即可打 tag 收口。
+**下一项**：0.1.7 剩余完成标志——①8 场景实际值采集；②`make check` + `make smoke-all`（16 场景）全绿。两项全绿即可打 tag 收口。
 
 **候选方向**（远景与排序依据见笔记 `plan/version/0.2.0.md`；遗留清单见笔记 `plan/archive/0.2.0/0.1.3/2026-8-31-open-issues.md`）：
 
