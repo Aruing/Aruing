@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -209,8 +210,29 @@ func hasEnvStrictnessEvent(summary string) bool {
 	return false
 }
 
+// extractK parses the numeric K value from a bench record filename of the form
+// "...__k<N>__...json". Returns 0 if the pattern is not found (sorts first).
+func extractK(name string) int {
+	lower := strings.ToLower(name)
+	idx := strings.Index(lower, "__k")
+	if idx < 0 {
+		return 0
+	}
+	rest := lower[idx+3:]
+	end := strings.IndexAny(rest, "__.")
+	if end < 0 {
+		end = len(rest)
+	}
+	n, err := strconv.Atoi(rest[:end])
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
 // loadFirstRecord returns the lexicographically first record JSON for a scenario in a bench dir.
-// When REPS=1 there is exactly one record; multiple records → first by filename (smallest K).
+// When REPS=1 there is exactly one record; multiple records → first by numeric K value
+// (lexicographic order would place k10 before k2, so we parse K explicitly).
 func loadFirstRecord(benchDir, scenario string) (RunRecord, error) {
 	dir := filepath.Join(benchDir, "diag", scenario, "records", scenario)
 	entries, err := os.ReadDir(dir)
@@ -226,7 +248,13 @@ func loadFirstRecord(benchDir, scenario string) (RunRecord, error) {
 	if len(names) == 0 {
 		return RunRecord{}, fmt.Errorf("no record JSON in %s", dir)
 	}
-	sort.Strings(names)
+	sort.Slice(names, func(i, j int) bool {
+		ki, kj := extractK(names[i]), extractK(names[j])
+		if ki != kj {
+			return ki < kj
+		}
+		return names[i] < names[j]
+	})
 	raw, err := os.ReadFile(filepath.Join(dir, names[0]))
 	if err != nil {
 		return RunRecord{}, fmt.Errorf("read record: %w", err)
@@ -258,6 +286,9 @@ func loadJudgeResult(benchDir, scenario, runID string) (JudgeResult, error) {
 }
 
 // computeRow builds a ComparisonRow from a loaded spec, record, and judge result.
+// Pre-condition: spec.Difficulty is non-nil — LoadScenarioSpec enforces this and
+// BuildComparisonRows propagates the error as row.Err, so computeRow is never called
+// with a nil Difficulty.
 func computeRow(spec ScenarioSpec, rec RunRecord, judge JudgeResult) ComparisonRow {
 	d := spec.Difficulty
 	score := DeriveDifficulty(*d)
@@ -301,18 +332,28 @@ func computeRow(spec ScenarioSpec, rec RunRecord, judge JudgeResult) ComparisonR
 	row.ActualEvidenceSources = len(srcClasses)
 
 	// Actual decoys: consulted (resource name in command) and refuted (refuted + evidence)
+	// Consulted: count distinct decoy resources that appear in any tool command.
+	consultedDecoys := make(map[string]struct{}, len(spec.DecoyResources))
 	for _, tc := range rec.ToolCalls {
 		lower := strings.ToLower(tc.Command)
 		for _, dr := range spec.DecoyResources {
 			if strings.Contains(lower, strings.ToLower(dr)) {
-				row.ActualDecoysConsulted++
-				break
+				consultedDecoys[strings.ToLower(dr)] = struct{}{}
 			}
 		}
 	}
+	row.ActualDecoysConsulted = len(consultedDecoys)
+	// Refuted: evidence-backed conclusions whose reason names a decoy resource.
+	// Non-decoy refuted hypotheses must not inflate the R column.
 	for _, c := range rec.RootCauses {
 		if c.Result == "refuted" && len(c.EvidenceIDs) > 0 {
-			row.ActualDecoysRefuted++
+			reasonLower := strings.ToLower(c.Reason)
+			for _, dr := range spec.DecoyResources {
+				if strings.Contains(reasonLower, strings.ToLower(dr)) {
+					row.ActualDecoysRefuted++
+					break
+				}
+			}
 		}
 	}
 
