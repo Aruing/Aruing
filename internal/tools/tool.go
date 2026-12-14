@@ -19,6 +19,9 @@ import (
 	"sort"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 
 	"github.com/Aruing/Aruing/internal/core"
 )
@@ -142,6 +145,13 @@ func NewDispatcher(r *Registry, policy Policy) *Dispatcher {
 // 授权未通过时返回错误且不调用工具；参数校验失败时透传带工具名称的上下文错误
 // 任务的运行编号（可空）与任务编号会被写入证据，保持证据到任务的回溯链
 func (d *Dispatcher) Execute(ctx context.Context, task core.Task) (*core.Evidence, error) {
+	ctx, span := otel.Tracer("aruing").Start(ctx, "aruing.tool.call")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("tool.name", task.ToolName),
+		attribute.String("task.id", task.ID),
+		attribute.String("run.id", task.RunID),
+	)
 	if d == nil || d.registry == nil {
 		return nil, errors.New("dispatcher requires a registry")
 	}
@@ -178,10 +188,15 @@ func (d *Dispatcher) Execute(ctx context.Context, task core.Task) (*core.Evidenc
 
 	evidence, err := tool.Execute(ctx, task.Arguments)
 	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		return nil, fmt.Errorf("tool %s failed: %w", task.ToolName, err)
 	}
 	if evidence == nil {
-		return nil, fmt.Errorf("tool %s returned nil evidence", task.ToolName)
+		nilErr := fmt.Errorf("tool %s returned nil evidence", task.ToolName)
+		span.RecordError(nilErr)
+		span.SetStatus(codes.Error, nilErr.Error())
+		return nil, nilErr
 	}
 
 	// 工具只产出证据内容，归属信息由调度器统一填充

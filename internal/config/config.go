@@ -28,6 +28,8 @@ type Config struct {
 	TUI TUI
 	// 磁盘存储配置（会话与诊断账本落盘）
 	Storage Storage
+	// 观测接入（OTel trace 旁路；默认关）
+	Telemetry Telemetry
 	// 是否输出基线塔与编排调试进度到标准错误（调试环境变量或命令行详细开关）
 	Debug bool
 }
@@ -149,6 +151,20 @@ type Storage struct {
 	DataDir string `yaml:"data_dir"`
 }
 
+// 观测接入配置；Enabled=false（默认）时零 OTel 依赖影响（noop provider）
+//
+// 对应环境变量 ARUING_TELEMETRY_ENABLED / ARUING_TELEMETRY_ENDPOINT
+type Telemetry struct {
+	// 是否启用 OTel trace 导出；false = noop tracer，零网络依赖
+	Enabled bool `yaml:"enabled"`
+	// OTLP gRPC 端点，如 localhost:4317；Enabled=true 时必填
+	Endpoint string `yaml:"endpoint"`
+	// 服务名，出现在 trace 的 service.name resource attribute；默认 "aruing"
+	ServiceName string `yaml:"service_name"`
+	// 是否不安全连接（本地 Phoenix 用）；默认 false（明确配置，不留隐式 true）
+	Insecure bool `yaml:"insecure"`
+}
+
 // 配置文件反序列化用的根形状，仅本包内部使用
 type fileConfig struct {
 	// 大模型访问参数段
@@ -161,6 +177,8 @@ type fileConfig struct {
 	TUI TUI `yaml:"tui"`
 	// 磁盘存储段
 	Storage Storage `yaml:"storage"`
+	// 观测接入段
+	Telemetry Telemetry `yaml:"telemetry"`
 	// 是否输出调试进度
 	Debug bool `yaml:"debug"`
 }
@@ -211,6 +229,12 @@ func LoadFrom(getenv func(string) string) Config {
 		},
 		Storage: Storage{
 			DataDir: strings.TrimSpace(getenv("ARUING_STORAGE_DATA_DIR")),
+		},
+		Telemetry: Telemetry{
+			Enabled:     parseBoolEnv(getenv("ARUING_TELEMETRY_ENABLED")),
+			Endpoint:    strings.TrimSpace(getenv("ARUING_TELEMETRY_ENDPOINT")),
+			ServiceName: strings.TrimSpace(getenv("ARUING_TELEMETRY_SERVICE_NAME")),
+			Insecure:    parseBoolEnv(getenv("ARUING_TELEMETRY_INSECURE")),
 		},
 		Debug: parseBoolEnv(getenv("ARUING_DEBUG")),
 	}
@@ -335,6 +359,22 @@ func MergeEnvLookup(base Config, lookup func(string) (string, bool)) Config {
 		if t := strings.TrimSpace(v); t != "" {
 			out.Storage.DataDir = t
 		}
+	}
+	if v, ok := lookup("ARUING_TELEMETRY_ENABLED"); ok {
+		out.Telemetry.Enabled = parseBoolEnv(v)
+	}
+	if v, ok := lookup("ARUING_TELEMETRY_ENDPOINT"); ok {
+		if t := strings.TrimSpace(v); t != "" {
+			out.Telemetry.Endpoint = t
+		}
+	}
+	if v, ok := lookup("ARUING_TELEMETRY_SERVICE_NAME"); ok {
+		if t := strings.TrimSpace(v); t != "" {
+			out.Telemetry.ServiceName = t
+		}
+	}
+	if v, ok := lookup("ARUING_TELEMETRY_INSECURE"); ok {
+		out.Telemetry.Insecure = parseBoolEnv(v)
 	}
 	if v, ok := lookup("ARUING_DEBUG"); ok {
 		out.Debug = parseBoolEnv(v)

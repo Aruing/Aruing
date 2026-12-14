@@ -23,6 +23,7 @@ import (
 	"github.com/Aruing/Aruing/internal/eval"
 	"github.com/Aruing/Aruing/internal/llm"
 	"github.com/Aruing/Aruing/internal/session"
+	"github.com/Aruing/Aruing/internal/telemetry"
 	"github.com/Aruing/Aruing/internal/tui"
 
 	"golang.org/x/term"
@@ -187,6 +188,18 @@ func runRun(args []string, stdout, stderr io.Writer) error {
 	// 会话开始前打印生效配置来源、模型与 k8s 连接信息，便于确认覆盖结果与集群归属
 	ci := resolveCluster(context.Background(), cfg.Tools, defaultKubectlContext)
 	writeStartupBanner(stderr, usedPath, cfg, ci)
+
+	// OTel trace 旁路（0.1.7 telemetry）：默认 noop，零网络零性能影响；
+	// 连不上端点启动明确失败，不静默回落（#18）
+	tp, err := telemetry.New(context.Background(), cfg.Telemetry)
+	if err != nil {
+		return formatRunError(err)
+	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		tp.Shutdown(ctx) //nolint:errcheck
+	}()
 
 	factory := core.NewFactory()
 
@@ -370,6 +383,17 @@ func runChatWith(args []string, stdout, stderr io.Writer) error {
 	// 会话开始前打印生效配置来源、模型与 k8s 连接信息，便于确认覆盖结果与集群归属
 	ci := resolveCluster(context.Background(), cfg.Tools, defaultKubectlContext)
 	writeStartupBanner(stderr, usedPath, cfg, ci)
+
+	// OTel trace 旁路（0.1.7 telemetry）：默认 noop，零网络零性能影响
+	tp, err := telemetry.New(context.Background(), cfg.Telemetry)
+	if err != nil {
+		return formatRunError(err)
+	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		tp.Shutdown(ctx) //nolint:errcheck
+	}()
 
 	factory := core.NewFactory()
 	// 进度协调器：编排/Tower 的 progress 行先落到这里；inline 模式绑定终端后

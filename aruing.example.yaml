@@ -70,3 +70,17 @@ storage:
 
 # Print Tower / orchestrator progress to stderr (same as ARUING_DEBUG=1 / --verbose)
 debug: false
+
+# OTel trace side-channel for diagnosing aruing itself.
+# Disabled by default (noop tracer, zero network calls, zero perf impact).
+# When enabled, connects to any OTLP gRPC backend (e.g. Arize Phoenix locally).
+# Evidence.Raw and Evidence.Summary are never sent to the backend.
+# Env: ARUING_TELEMETRY_ENABLED / ARUING_TELEMETRY_ENDPOINT.
+telemetry:
+  enabled: false
+  # OTLP gRPC endpoint, e.g. localhost:4317 for a local Phoenix instance.
+  endpoint: ""
+  # service.name resource attribute in traces; defaults to "aruing".
+  service_name: ""
+  # Set to true for local backends that don't require TLS (Phoenix default).
+  insecure: false

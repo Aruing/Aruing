@@ -29,6 +29,10 @@ import (
 	"sync"
 	"time"
 
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+
 	"github.com/Aruing/Aruing/internal/agent/acquire"
 	"github.com/Aruing/Aruing/internal/core"
 	"github.com/Aruing/Aruing/internal/tools"
@@ -355,6 +359,19 @@ func (o *Orchestrator) Execute(ctx context.Context, run core.Run) (core.Outcome,
 	if err := o.validate(); err != nil {
 		return core.Outcome{}, err
 	}
+
+	// OTel span：覆盖整次诊断（#15 旁路不改契约；Raw/Summary 不进 attribute）
+	question := run.Question
+	if runes := []rune(question); len(runes) > 200 {
+		question = string(runes[:200])
+	}
+	ctx, span := otel.Tracer("aruing").Start(ctx, "aruing.run")
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("run.id", run.ID),
+		attribute.String("run.question", question),
+	)
+
 	// 会话归属随 ctx 下发：工具层超巨输出 spill 据此定位会话目录（无会话则不开）
 	if run.SessionID != "" {
 		ctx = tools.WithSpoolScope(ctx, run.SessionID)
@@ -363,9 +380,22 @@ func (o *Orchestrator) Execute(ctx context.Context, run core.Run) (core.Outcome,
 	o.progressf("解析问题…")
 	query, err := o.parser.Parse(ctx, run)
 	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		return core.Outcome{}, fmt.Errorf("parse run: %w", err)
 	}
-	return o.continueFromResolve(ctx, run, query, ResolveState{})
+	outcome, err := o.continueFromResolve(ctx, run, query, ResolveState{})
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return outcome, err
+	}
+	if outcome.Suspension != nil {
+		span.SetAttributes(attribute.String("run.status", "suspended"))
+	} else {
+		span.SetAttributes(attribute.String("run.status", "completed"))
+	}
+	return outcome, nil
 }
 
 // 用户澄清后恢复挂起运行：注入答复并自定位阶段重跑（调查等阶段日后同此入口按 Stage 派发）
