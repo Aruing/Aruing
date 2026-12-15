@@ -101,21 +101,19 @@ var flagsWithValue = map[string]bool{
 func kubectlOutputValue(lowerCmd string) string {
 	fields := strings.Fields(lowerCmd)
 	for i, field := range fields {
-		value := ""
 		switch {
 		case field == "-o" || field == "--output":
 			if i+1 >= len(fields) {
 				return ""
 			}
-			value = fields[i+1]
+			return strings.Trim(fields[i+1], "\"'")
 		case strings.HasPrefix(field, "-o") && len(field) > 2:
-			value = strings.TrimPrefix(field[2:], "=")
+			return strings.Trim(strings.TrimPrefix(field[2:], "="), "\"'")
 		case strings.HasPrefix(field, "--output") && len(field) > 8:
-			value = strings.TrimPrefix(field[8:], "=")
+			return strings.Trim(strings.TrimPrefix(field[8:], "="), "\"'")
 		default:
 			continue
 		}
-		return strings.Trim(value, "\"'")
 	}
 	return ""
 }
