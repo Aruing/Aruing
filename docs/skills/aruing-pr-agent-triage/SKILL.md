@@ -17,6 +17,7 @@ description: Use when the maintainer reports pr-agent comments on a PR to review
 2. **修类不修点**：被采纳的发现，先归族（输入面校验缺失 / 数值退化 / 语义域越界 / 并发 / 资源泄漏…），再对 PR 改动范围做同族全扫，一族一个 commit 修完。修实例不修类 = 下一轮兄弟洞排队出现
 3. **批量单推**：一轮的全部发现（含同族扫描结果、证伪钉板）合并为一个 commit 推送一次；绝不逐条推送
 4. **轮次记账**：向维护者汇报「第 N 轮：X 采纳 / Y 证伪」，让收敛趋势可见；连续两轮全部证伪（纯数值玄学、无复现路径）时，建议维护者按停止规则合并
+5. **thread 清理**：裁决处置完的发现，其 review thread 必须及时 resolve；过期 thread（指向旧行号 / 已被后续 push 覆盖）同样关闭。仓库 ruleset 要求所有 thread resolved 才允许合并，漏关会直接把 merge 卡成 BLOCKED
 
 ## 流程
 
@@ -53,6 +54,7 @@ gh api repos/<owner>/<repo>/issues/<N>/comments --jq '.[] | select(.user.login =
 ### 4. 单次批量推送 + 汇报
 
 - 全部采纳修复 + 证伪钉板 + 文档注记 → 一个 commit → push 一次
+- 推送并等 pr-agent 下一轮跑完后，把已处置发现的 thread 与过期 thread 逐条 resolve；合并前复查 `reviewThreads` 无 unresolved
 - 汇报格式：
 
 ```text
