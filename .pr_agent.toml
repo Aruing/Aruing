@@ -15,3 +15,15 @@ custom_model_max_tokens = 128000
 [litellm]
 # 本代理 WAF 拦 litellm 默认带的 `OpenAI/Python ...` UA，覆盖掉
 extra_headers = '{"User-Agent":"litellm/1.99.0"}'
+
+
+[github_action_config]
+# PR 打开时：只跑 review，不跑 describe（describe 用处不大，每次 push 都会重新覆盖同一条评论）
+auto_describe = false
+auto_review = true
+auto_improve = false
+# push（synchronize）时：同样只跑 review
+# workflow 已用 GITHUB_APP__HANDLE_PUSH_TRIGGER=true 打开 push 触发
+push_commands = [
+    "/review",
+]
