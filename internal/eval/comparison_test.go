@@ -23,6 +23,13 @@ func TestEvidenceSourceClass(t *testing.T) {
 		{"kubectl events -n shop", "events"},
 		{"kubectl get pods,events -n core", "events"},
 		{"kubectl get deployment web-api -o yaml", "config"},
+		// -o 的四种合法形式（pr-agent 第 N 轮发现）
+		{"kubectl get deployment web-api -oyaml", "config"},
+		{"kubectl get deployment web-api -o=yaml", "config"},
+		{"kubectl get deployment web-api --output yaml", "config"},
+		{"kubectl get deployment web-api --output=yaml", "config"},
+		{"kubectl get pods -ojson", "config"},
+		{"kubectl get pods --output=jsonpath={.items[0].metadata.name}", "config"},
 		{"kubectl get cm app-config -n demo -o json", "config"},
 		{"kubectl get secret tls-cert -n default", "config"},
 		{"kubectl get configmap my-cfg", "config"},

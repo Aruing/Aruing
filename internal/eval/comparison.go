@@ -73,7 +73,7 @@ func evidenceSourceClass(cmd string) string {
 		if strings.Contains(lower, " events") || strings.Contains(lower, ",events") {
 			return "events"
 		}
-		if strings.Contains(lower, "-o yaml") || strings.Contains(lower, "-o json") || strings.Contains(lower, "-o jsonpath") {
+		if outVal := kubectlOutputValue(lower); outVal == "yaml" || outVal == "json" || strings.HasPrefix(outVal, "jsonpath") {
 			return "config"
 		}
 		for _, r := range extractKubectlResources(args) {
@@ -94,6 +94,30 @@ var flagsWithValue = map[string]bool{
 	"-f": true, "--filename": true,
 	"--context": true, "--kubeconfig": true,
 	"--field-selector": true, "--label-selector": true,
+}
+
+// kubectlOutputValue returns the value passed to kubectl's -o/--output flag.
+// It recognizes "-o yaml", "-oyaml", "-o=yaml", "--output yaml", and "--output=yaml".
+func kubectlOutputValue(lowerCmd string) string {
+	fields := strings.Fields(lowerCmd)
+	for i, field := range fields {
+		value := ""
+		switch {
+		case field == "-o" || field == "--output":
+			if i+1 >= len(fields) {
+				return ""
+			}
+			value = fields[i+1]
+		case strings.HasPrefix(field, "-o") && len(field) > 2:
+			value = strings.TrimPrefix(field[2:], "=")
+		case strings.HasPrefix(field, "--output") && len(field) > 8:
+			value = strings.TrimPrefix(field[8:], "=")
+		default:
+			continue
+		}
+		return strings.Trim(value, "\"'")
+	}
+	return ""
 }
 
 // extractKubectlResources extracts resource-type names from args after a kubectl subcommand.
