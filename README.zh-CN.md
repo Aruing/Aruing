@@ -24,7 +24,7 @@
 
 ## 当前阶段
 
-**`0.1.7` —— 能力加固批（进行中）。** 十六个故障场景与六维难度评分；`code-health` 重构进行中。最新发布：[`v0.1.6`](https://github.com/Aruing/Aruing/releases/tag/v0.1.6)（2026-10-22）——行内命令面板（`/` 菜单）、会话选择器、运行时换主题。实时路线图与工作单元见 [`docs/project-state.md`](docs/project-state.md)。
+**`0.1.7` —— 能力加固批（已完成，tag v0.1.7）。** 十六个故障场景与六维难度评分、OTel span 旁路、`aruing compare` 理论 vs 实际对比、代码健康整理。最新发布：[`v0.1.7`](https://github.com/Aruing/Aruing/releases/tag/v0.1.7)（2026-12-16）。实时路线图与工作单元见 [`docs/project-state.md`](docs/project-state.md)。
 
 ⚠️ 当前仅支持简单试用 / 测试——未达生产可用。
 
