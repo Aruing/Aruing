@@ -24,7 +24,7 @@ Tools go through a shared **Registry / Dispatcher** (shell-less kubectl backend,
 
 ## Current stage
 
-**`0.1.7` — capability hardening (in progress).** Sixteen fault scenarios with six-dimension difficulty ratings; `code-health` refactoring underway. Latest release: [`v0.1.6`](https://github.com/Aruing/Aruing/releases/tag/v0.1.6) (2026-10-22) — inline command panel (`/` menu), session picker, runtime theme switching. See [`docs/project-state.md`](docs/project-state.md) for the live roadmap and work units.
+**`0.1.7` — capability hardening (complete, tag v0.1.7).** Sixteen fault scenarios with six-dimension difficulty ratings, OTel span instrumentation, `aruing compare` for theory-vs-actual diff, and code-health refactoring. Latest release: [`v0.1.7`](https://github.com/Aruing/Aruing/releases/tag/v0.1.7) (2026-12-16). See [`docs/project-state.md`](docs/project-state.md) for the live roadmap and work units.
 
 ⚠️ Only simple trials / testing are supported right now — not production-ready.
 
